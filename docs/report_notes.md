@@ -64,3 +64,18 @@ No warranties are given. The license may not give you all of the permissions nec
 - Hashtags are extracted before cleaning because cleaning removes the # sign.
 - Stop words are not removed, so negations such as not, no, never and n't are kept; the check reported 0 negations lost.
 - Only English letters and digits are kept, which matches the English-only scope. Emojis are removed and listed as a limitation.
+
+
+## Day 1 Validators and tests
+- Upload validator: size cap 20 MB, empty-file check, utf-8 then latin-1 fallback, header aliases from Section 5.2, friendly ValidationError messages (no traceback in the UI)
+- Invalid likes/reposts become 0 and are counted; invalid dates are kept and ignored by the Trends page only
+- Blank text and duplicates are removed in preprocess, not in the validator
+- First pytest run: (write the result of python -m pytest -q, for example "26 passed")
+- Test cases covered: TC01 to TC08 (tests/test_preprocess.py, tests/test_validators.py)
+
+### Day 1 summary (5 bullets)
+- Environment: Windows 11, Python (version), venv, VS Code, Git, repo tweetlens-ai
+- Dataset: Twitter US Airline Sentiment, (rows) tweets, negative about 63%
+- Preprocessing: (rows_in) in, (rows_out) analyzed, 0 negations lost
+- Validator and tests: TC01 to TC08 pass
+- Decision: SVM replaced by Logistic Regression; instructor message sent on (date); reply: (write it when it arrives)
