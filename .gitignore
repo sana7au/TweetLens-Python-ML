@@ -15,6 +15,10 @@ __pycache__/
 data/raw/*
 !data/raw/.gitkeep
 
+# Processed dataset (rebuilt with: python -m src.preprocess)
+data/processed/*
+!data/processed/.gitkeep
+
 # OS / editor
 .DS_Store
 Thumbs.db

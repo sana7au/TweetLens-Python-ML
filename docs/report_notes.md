@@ -35,3 +35,32 @@ No warranties are given. The license may not give you all of the permissions nec
 - Valid dates: 14,640 of 14,640; range 2015-02-17 to 2015-02-24
 - No likes column in this dataset: the sample file will use simulated likes, reposts and dates (labeled simulated)
 - Images saved: docs/screenshots/eda_class_distribution.png, docs/screenshots/eda_tweet_length.png
+
+## Day 1 Preprocessing (written by python -m src.preprocess)
+- Rows in: 14,640
+- Removed, missing or blank text: 0
+- Removed, duplicate tweets: 213
+- Removed, empty after cleaning: 0
+- Rows analyzed (saved to data/processed/clean.csv): 14,427
+- Tweets containing a negation word: 4,730 | negations lost by cleaning: 0
+- Hashtags are extracted before cleaning and stored in the 'hashtags' column
+
+### Before / after examples (random sample, seed 42)
+1. Before: @JetBlue so technically I could drive to JFK now and put in. Request for tomorrow's flight?
+   After: so technically i could drive to jfk now and put in request for tomorrow's flight?
+2. Before: @united why I won't check my carry on. Watched a handler throw this bag -- miss the conveyer belt -- sat there 10 min http://t.co/lyoocx5mSH
+   After: why i won't check my carry on watched a handler throw this bag miss the conveyer belt sat there 10 min
+3. Before: @SouthwestAir you guys are so clever 😃 http://t.co/qn5odUGFqK
+   After: you guys are so clever
+4. Before: @USAirways a year and every time with US Air something happens. I sat waiting for a re-scheduled flight for 10 hours then to say its
+   After: a year and every time with us air something happens i sat waiting for a re scheduled flight for 10 hours then to say its
+5. Before: @united 2nd time in a row I've been over charged by 100's of $$ on my plane ticket WHY? #united I shouldn't have to check my CC everytime
+   After: 2nd time in a row i've been over charged by 100's of on my plane ticket why? united i shouldn't have to check my cc everytime
+6. Before: @SouthwestAir Just DMed you my confirmation number.
+   After: just dmed you my confirmation number
+
+
+### Preprocessing observations
+- Hashtags are extracted before cleaning because cleaning removes the # sign.
+- Stop words are not removed, so negations such as not, no, never and n't are kept; the check reported 0 negations lost.
+- Only English letters and digits are kept, which matches the English-only scope. Emojis are removed and listed as a limitation.
