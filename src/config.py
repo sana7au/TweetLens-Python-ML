@@ -30,3 +30,25 @@ ACCEPTED_HEADERS = {
     "created_at": ["created_at", "date", "timestamp", "tweet_created"],
     "tweet_id": ["tweet_id", "id"],
 }
+
+# Split and feature extraction (module M05)
+MODELS_DIR = ROOT_DIR / "models"
+TRAIN_DATA_PATH = ROOT_DIR / "data" / "processed" / "train.csv"
+TEST_DATA_PATH = ROOT_DIR / "data" / "processed" / "test.csv"
+VECTORIZER_PATH = MODELS_DIR / "vectorizer.joblib"
+
+TEST_SIZE = 0.2                 # stratified 80/20 split
+SPLIT_TOLERANCE_PP = 1.0        # class share in train/test must be within 1 percentage point (TC10)
+CLASS_ORDER = ["negative", "neutral", "positive"]
+
+# TF-IDF settings from Section 13 (Day 2, Hour 1) of the plan.
+# token_pattern keeps apostrophes inside words ("don't" stays one token) and keeps
+# "!" and "?" as tokens. sklearn's default pattern would split "don't" into "don"
+# and drop the "t", which would destroy the negation that preprocessing kept.
+TFIDF_PARAMS = {
+    "ngram_range": (1, 2),
+    "max_features": 10000,
+    "min_df": 2,
+    "sublinear_tf": True,
+    "token_pattern": r"[a-z0-9]+(?:'[a-z0-9]+)*|[!?]",
+}

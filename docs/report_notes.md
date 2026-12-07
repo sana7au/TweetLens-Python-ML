@@ -79,3 +79,22 @@ No warranties are given. The license may not give you all of the permissions nec
 - Preprocessing: (rows_in) in, (rows_out) analyzed, 0 negations lost
 - Validator and tests: TC01 to TC08 pass
 - Decision: SVM replaced by Logistic Regression; instructor message sent on (date); reply: (write it when it arrives)
+
+## Day 2 Features (written by python -m src.features)
+- Split: stratified 80/20, seed 42; train 11,541 rows, test 2,886 rows (total 14,427)
+- TF-IDF: ngram_range (1, 2), max_features 10,000, min_df 2, sublinear_tf True
+- Vocabulary size: 10,000 terms, of which 6,959 are bigrams
+- Matrix shapes: train (11541, 10000), test (2886, 10000); train matrix density 0.230%
+- Vectorizer fitted on the training split only (TC09); test-only words are ignored
+- Largest class-share gap between train/test and full data: 0.016 percentage points (limit 1.0) -> PASS (TC10)
+- Class shares in percent:
+  - negative: full 62.94, train 62.94, test 62.92
+  - neutral: full 21.19, train 21.19, test 21.21
+  - positive: full 15.87, train 15.87, test 15.87
+- Files: data/processed/train.csv, data/processed/test.csv, models/vectorizer.joblib
+
+### Day 2 Hour 1 observations
+- The vectorizer is fitted on the training split only; the test split is only transformed (TC09 passes, test words not in training are ignored).
+- Custom token_pattern keeps apostrophes inside words (don't, can't) and keeps ! and ?, because the default pattern would break "don't" into "don" and lose the negation.
+- Bigrams capture short phrases such as "not good" and "no thanks" that single words miss.
+- TF-IDF gives high weight to words that are frequent in one tweet but rare overall; sublinear_tf=True uses 1 + log(tf) so repeated words do not dominate.
