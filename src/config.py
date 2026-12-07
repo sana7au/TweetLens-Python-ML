@@ -72,3 +72,28 @@ TARGET_ACCURACY = 0.75
 TARGET_MACRO_F1 = 0.65
 
 ERROR_SAMPLE_SIZE = 20   # misclassified tweets printed for the error analysis
+
+# Comparison models (module M08)
+KNN_PATH = MODELS_DIR / "knn.joblib"
+TREE_PATH = MODELS_DIR / "decision_tree.joblib"
+ANN_PATH = MODELS_DIR / "ann.joblib"
+COMPARISON_INFO_PATH = MODELS_DIR / "comparison_info.json"      # settings and training times
+COMPARISON_CV_PATH = MODELS_DIR / "cv_results_comparison.csv"   # CV scores for KNN and Decision Tree
+MODEL_COMPARISON_PATH = MODELS_DIR / "model_comparison.csv"     # the 4-row table (FR-24)
+MODEL_METRICS_PATH = MODELS_DIR / "metrics_all_models.json"     # full metrics of all 4 models
+COMPARISON_CHART_IMAGE = ROOT_DIR / "docs" / "screenshots" / "model_comparison.png"
+
+# Display name -> saved file. Day 3 (predict.py) and Day 4 (model selector) use this registry.
+MODEL_FILES = {
+    "Logistic Regression": LOGREG_PATH,
+    "KNN": KNN_PATH,
+    "Decision Tree": TREE_PATH,
+    "ANN": ANN_PATH,
+}
+DEFAULT_MODEL = "Logistic Regression"
+
+KNN_K_GRID = [5, 11, 21]          # k values from Section 4.2 of the plan
+TREE_DEPTH_GRID = [10, 20, 40]    # small max_depth grid
+ANN_HIDDEN_UNITS = 128            # one hidden layer of 128 ReLU units
+ANN_MAX_ITER = 200
+MACRO_F1_REPORT_MARGIN_PP = 3.0   # plan: if another model beats Logistic Regression by more than 3 points of macro-F1, report it

@@ -1,0 +1,206 @@
+{
+  "Logistic Regression": {
+    "test_rows": 2886,
+    "labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "accuracy": 0.79106,
+    "macro_precision": 0.732699,
+    "macro_recall": 0.767914,
+    "macro_f1": 0.747865,
+    "weighted_f1": 0.79561,
+    "per_class": {
+      "negative": {
+        "precision": 0.899281,
+        "recall": 0.825991,
+        "f1": 0.861079,
+        "support": 1816
+      },
+      "neutral": {
+        "precision": 0.604585,
+        "recall": 0.689542,
+        "f1": 0.644275,
+        "support": 612
+      },
+      "positive": {
+        "precision": 0.694231,
+        "recall": 0.78821,
+        "f1": 0.738241,
+        "support": 458
+      }
+    },
+    "confusion_matrix": [
+      [
+        1500,
+        230,
+        86
+      ],
+      [
+        117,
+        422,
+        73
+      ],
+      [
+        51,
+        46,
+        361
+      ]
+    ],
+    "model": "Logistic Regression"
+  },
+  "KNN": {
+    "test_rows": 2886,
+    "labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "accuracy": 0.746362,
+    "macro_precision": 0.683737,
+    "macro_recall": 0.651449,
+    "macro_f1": 0.662104,
+    "weighted_f1": 0.735843,
+    "per_class": {
+      "negative": {
+        "precision": 0.8,
+        "recall": 0.878855,
+        "f1": 0.837575,
+        "support": 1816
+      },
+      "neutral": {
+        "precision": 0.597701,
+        "recall": 0.424837,
+        "f1": 0.496657,
+        "support": 612
+      },
+      "positive": {
+        "precision": 0.653509,
+        "recall": 0.650655,
+        "f1": 0.652079,
+        "support": 458
+      }
+    },
+    "confusion_matrix": [
+      [
+        1596,
+        135,
+        85
+      ],
+      [
+        279,
+        260,
+        73
+      ],
+      [
+        120,
+        40,
+        298
+      ]
+    ],
+    "model": "KNN"
+  },
+  "Decision Tree": {
+    "test_rows": 2886,
+    "labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "accuracy": 0.6386,
+    "macro_precision": 0.590091,
+    "macro_recall": 0.632992,
+    "macro_f1": 0.598801,
+    "weighted_f1": 0.654351,
+    "per_class": {
+      "negative": {
+        "precision": 0.835821,
+        "recall": 0.647577,
+        "f1": 0.729755,
+        "support": 1816
+      },
+      "neutral": {
+        "precision": 0.402808,
+        "recall": 0.609477,
+        "f1": 0.485046,
+        "support": 612
+      },
+      "positive": {
+        "precision": 0.531646,
+        "recall": 0.641921,
+        "f1": 0.581602,
+        "support": 458
+      }
+    },
+    "confusion_matrix": [
+      [
+        1176,
+        469,
+        171
+      ],
+      [
+        151,
+        373,
+        88
+      ],
+      [
+        80,
+        84,
+        294
+      ]
+    ],
+    "model": "Decision Tree"
+  },
+  "ANN": {
+    "test_rows": 2886,
+    "labels": [
+      "negative",
+      "neutral",
+      "positive"
+    ],
+    "accuracy": 0.804574,
+    "macro_precision": 0.758077,
+    "macro_recall": 0.737608,
+    "macro_f1": 0.747127,
+    "weighted_f1": 0.801825,
+    "per_class": {
+      "negative": {
+        "precision": 0.858879,
+        "recall": 0.894824,
+        "f1": 0.876483,
+        "support": 1816
+      },
+      "neutral": {
+        "precision": 0.65897,
+        "recall": 0.606209,
+        "f1": 0.631489,
+        "support": 612
+      },
+      "positive": {
+        "precision": 0.756381,
+        "recall": 0.71179,
+        "f1": 0.733408,
+        "support": 458
+      }
+    },
+    "confusion_matrix": [
+      [
+        1625,
+        147,
+        44
+      ],
+      [
+        180,
+        371,
+        61
+      ],
+      [
+        87,
+        45,
+        326
+      ]
+    ],
+    "model": "ANN"
+  }
+}

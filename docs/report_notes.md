@@ -145,3 +145,38 @@ No warranties are given. The license may not give you all of the permissions nec
 - The most frequent mistake is (your top pair from the output), which fits the idea that neutral tweets are the hardest class because they have few strong sentiment words.
 - Several errors are sarcasm or polite complaints (example number X), which is a stated limitation because advanced sarcasm detection is out of scope.
 - Some errors look like debatable human labels (example number Y), so part of the error comes from annotation noise, not only from the model.
+
+## Day 2 Comparison Models (written by python -m src.train)
+- Same train split and same saved TF-IDF vectorizer as Logistic Regression; the test split was not used for training or tuning
+- KNN: cosine distance, k chosen from [5, 11, 21] by 5-fold CV (macro-F1)
+- Decision Tree: balanced class weights, max_depth chosen from [10, 20, 40] by 5-fold CV (macro-F1)
+- ANN (MLPClassifier): one hidden layer of 128 ReLU units, early stopping; no class weights (not supported by MLPClassifier)
+- CV macro-F1 per setting (mean +/- std):
+  - KNN, n_neighbors = 5: 0.6355 +/- 0.0108
+  - KNN, n_neighbors = 11: 0.6475 +/- 0.0103
+  - KNN, n_neighbors = 21: 0.6378 +/- 0.0055
+  - Decision Tree, max_depth = 10: 0.5290 +/- 0.0154
+  - Decision Tree, max_depth = 20: 0.5824 +/- 0.0058
+  - Decision Tree, max_depth = 40: 0.6062 +/- 0.0019
+- Final models (setting, training time on the full training split):
+  - KNN: k=11, cosine distance, 0.19 s
+  - Decision Tree: max_depth=40, balanced, 6.23 s
+  - ANN: 128 ReLU units, early stopping, 112.52 s, 16 iterations
+- Files: models/knn.joblib, models/decision_tree.joblib, models/ann.joblib (local only, rebuilt by python -m src.train), models/comparison_info.json, models/cv_results_comparison.csv
+
+## Day 2 Model Comparison (written by python -m src.evaluate)
+- All four models evaluated once on the same unseen test split (4 models, same TF-IDF features, same metrics)
+- Per model (accuracy / macro-F1 / training time / prediction time / setting):
+  - Logistic Regression: 0.7911 / 0.7479 / 2.81 s / 0.00 s / C=1, balanced
+  - KNN: 0.7464 / 0.6621 / 0.19 s / 1.52 s / k=11, cosine distance
+  - Decision Tree: 0.6386 / 0.5988 / 6.23 s / 0.00 s / max_depth=40, balanced
+  - ANN: 0.8046 / 0.7471 / 112.52 s / 0.08 s / 128 ReLU units, early stopping
+- Highest macro-F1: Logistic Regression
+- No model beats Logistic Regression by more than 3 points of macro-F1, so Logistic Regression stays the app default
+- Files: models/model_comparison.csv, models/metrics_all_models.json, docs/screenshots/model_comparison.png
+
+### Day 2 Hour 4 observations
+- Ranking by macro-F1: (your order). Logistic Regression macro-F1 (value) vs best other model (name, value); difference (value) points.
+- KNN has almost no training time but the largest prediction time (value s), because it compares each tweet with every training tweet.
+- Decision Tree is (weaker/similar) because trees split on single words and handle 10,000 sparse TF-IDF features poorly.
+- ANN is (similar/slightly better) but needed (value s) to train and gives no class weighting; Logistic Regression stays the default because (your reason: speed, probabilities, easy to explain).

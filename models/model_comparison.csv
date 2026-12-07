@@ -1,0 +1,5 @@
+model,accuracy,macro_precision,macro_recall,macro_f1,weighted_f1,train_seconds,predict_seconds,setting,macro_f1_vs_logreg_pp
+Logistic Regression,0.79106,0.732699,0.767914,0.747865,0.79561,2.808,0.002,"C=1, balanced",0.0
+KNN,0.746362,0.683737,0.651449,0.662104,0.735843,0.19,1.521,"k=11, cosine distance",-8.58
+Decision Tree,0.6386,0.590091,0.632992,0.598801,0.654351,6.227,0.003,"max_depth=40, balanced",-14.91
+ANN,0.804574,0.758077,0.737608,0.747127,0.801825,112.518,0.076,"128 ReLU units, early stopping",-0.07
