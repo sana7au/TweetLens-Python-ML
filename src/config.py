@@ -52,3 +52,12 @@ TFIDF_PARAMS = {
     "sublinear_tf": True,
     "token_pattern": r"[a-z0-9]+(?:'[a-z0-9]+)*|[!?]",
 }
+
+# Logistic Regression training (module M06)
+LOGREG_PATH = MODELS_DIR / "logreg.joblib"
+LOGREG_INFO_PATH = MODELS_DIR / "logreg_info.json"        # best C, CV scores, training time
+CV_RESULTS_PATH = MODELS_DIR / "cv_results_logreg.csv"    # one row per C value
+
+CV_FOLDS = 5
+LOGREG_C_GRID = [0.5, 1, 2, 5]   # small grid from Section 13 of the plan
+LOGREG_MAX_ITER = 1000

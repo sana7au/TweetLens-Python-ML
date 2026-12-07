@@ -98,3 +98,25 @@ No warranties are given. The license may not give you all of the permissions nec
 - Custom token_pattern keeps apostrophes inside words (don't, can't) and keeps ! and ?, because the default pattern would break "don't" into "don" and lose the negation.
 - Bigrams capture short phrases such as "not good" and "no thanks" that single words miss.
 - TF-IDF gives high weight to words that are frequent in one tweet but rare overall; sublinear_tf=True uses 1 + log(tf) so repeated words do not dominate.
+
+## Day 2 Logistic Regression (written by python -m src.train)
+- Model: multinomial Logistic Regression, class_weight balanced, L2 regularization, max_iter 1000, seed 42
+- Cross-validation: 5-fold stratified on the training split only, scored by macro-F1; TF-IDF refitted inside every fold (no leakage)
+- C grid: [0.5, 1, 2, 5]
+- CV macro-F1 per C (mean +/- std):
+  - C = 0.5: 0.7378 +/- 0.0094
+  - C = 1: 0.7440 +/- 0.0086
+  - C = 2: 0.7421 +/- 0.0076
+  - C = 5: 0.7346 +/- 0.0075
+- Best C: 1 (CV macro-F1 0.7440)
+- Final model trained on 11,541 rows, 10,000 features; training time 2.81 s; solver iterations used 60
+- Class order inside the model: ['negative', 'neutral', 'positive']
+- Files: models/logreg.joblib, models/logreg_info.json, models/cv_results_logreg.csv
+- The test split was not used in this step (it is used once, in evaluate.py)
+
+### Day 2 Hour 2 observations
+- CV used a Pipeline (TF-IDF + Logistic Regression), so the vectorizer is refitted inside every fold and the validation part never leaks into the vocabulary or IDF weights.
+- C was chosen by macro-F1, not accuracy, because negative tweets are about 63% of the data. Best C: (write your value) with CV macro-F1 (write your value).
+- class_weight='balanced' gives neutral and positive tweets a larger weight during training.
+- Probabilities from the softmax add up to 1 for every row (TC11 passes) and become the confidence score in the UI.
+- Top words per class (from Step 4) make sense: (write 2 or 3 examples you saw).
