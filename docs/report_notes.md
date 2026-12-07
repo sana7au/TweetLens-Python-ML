@@ -120,3 +120,28 @@ No warranties are given. The license may not give you all of the permissions nec
 - class_weight='balanced' gives neutral and positive tweets a larger weight during training.
 - Probabilities from the softmax add up to 1 for every row (TC11 passes) and become the confidence score in the UI.
 - Top words per class (from Step 4) make sense: (write 2 or 3 examples you saw).
+
+## Day 2 Evaluation (written by python -m src.evaluate)
+- Model: Logistic Regression (best C 1.0), evaluated once on the unseen test split (2,886 tweets)
+- Accuracy 0.7911 (target 0.75) | macro-F1 0.7479 (target 0.65) | weighted-F1 0.7956 -> targets MET
+- Macro precision 0.7327 | macro recall 0.7679
+- Per class (precision / recall / F1 / support):
+  - negative: 0.8993 / 0.8260 / 0.8611 / 1,816
+  - neutral: 0.6046 / 0.6895 / 0.6443 / 612
+  - positive: 0.6942 / 0.7882 / 0.7382 / 458
+- Confusion matrix (rows = true, columns = predicted, order ['negative', 'neutral', 'positive']):
+  - negative: [1500, 230, 86]
+  - neutral: [117, 422, 73]
+  - positive: [51, 46, 361]
+- Misclassified tweets: 603 of 2,886
+- Most frequent mistakes (true -> predicted: count):
+  - negative -> neutral: 230
+  - neutral -> negative: 117
+  - negative -> positive: 86
+  - neutral -> positive: 73
+- Files: models/metrics.json, docs/screenshots/confusion_matrix_logreg.png, data/processed/misclassified_logreg.csv (local only)
+
+### Day 2 Hour 3 observations
+- The most frequent mistake is (your top pair from the output), which fits the idea that neutral tweets are the hardest class because they have few strong sentiment words.
+- Several errors are sarcasm or polite complaints (example number X), which is a stated limitation because advanced sarcasm detection is out of scope.
+- Some errors look like debatable human labels (example number Y), so part of the error comes from annotation noise, not only from the model.

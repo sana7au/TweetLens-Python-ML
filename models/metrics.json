@@ -1,0 +1,60 @@
+{
+  "test_rows": 2886,
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ],
+  "accuracy": 0.79106,
+  "macro_precision": 0.732699,
+  "macro_recall": 0.767914,
+  "macro_f1": 0.747865,
+  "weighted_f1": 0.79561,
+  "per_class": {
+    "negative": {
+      "precision": 0.899281,
+      "recall": 0.825991,
+      "f1": 0.861079,
+      "support": 1816
+    },
+    "neutral": {
+      "precision": 0.604585,
+      "recall": 0.689542,
+      "f1": 0.644275,
+      "support": 612
+    },
+    "positive": {
+      "precision": 0.694231,
+      "recall": 0.78821,
+      "f1": 0.738241,
+      "support": 458
+    }
+  },
+  "confusion_matrix": [
+    [
+      1500,
+      230,
+      86
+    ],
+    [
+      117,
+      422,
+      73
+    ],
+    [
+      51,
+      46,
+      361
+    ]
+  ],
+  "model": "Logistic Regression",
+  "n_features": 10000,
+  "best_C": 1.0,
+  "targets": {
+    "accuracy": 0.75,
+    "macro_f1": 0.65,
+    "accuracy_ok": true,
+    "macro_f1_ok": true,
+    "all_met": true
+  }
+}

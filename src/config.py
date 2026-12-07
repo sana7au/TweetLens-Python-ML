@@ -61,3 +61,14 @@ CV_RESULTS_PATH = MODELS_DIR / "cv_results_logreg.csv"    # one row per C value
 CV_FOLDS = 5
 LOGREG_C_GRID = [0.5, 1, 2, 5]   # small grid from Section 13 of the plan
 LOGREG_MAX_ITER = 1000
+
+# Evaluation (module M07)
+METRICS_PATH = MODELS_DIR / "metrics.json"
+CONFUSION_MATRIX_IMAGE = ROOT_DIR / "docs" / "screenshots" / "confusion_matrix_logreg.png"
+MISCLASSIFIED_PATH = ROOT_DIR / "data" / "processed" / "misclassified_logreg.csv"
+
+# Targets for the primary model (objective O3, NFR-02). Targets, not guarantees.
+TARGET_ACCURACY = 0.75
+TARGET_MACRO_F1 = 0.65
+
+ERROR_SAMPLE_SIZE = 20   # misclassified tweets printed for the error analysis

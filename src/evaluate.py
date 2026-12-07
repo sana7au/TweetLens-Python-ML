@@ -1,0 +1,323 @@
+"""Model evaluation for TweetLens (module M07).
+
+What this module does (Section 13, Day 2 Hour 3 of the plan):
+  1. Load the saved test split, vectorizer and Logistic Regression model.
+  2. Compute accuracy, per-class precision, recall and F1, macro-F1 and the
+     confusion matrix on the TEST split (data the model has never seen).
+  3. Save models/metrics.json, a confusion matrix image and the list of
+     misclassified tweets.
+  4. Print 20 random misclassified tweets for the error analysis.
+
+The generic functions (compute_metrics, evaluate_model, ...) are reused in
+Hour 4 (M08) to evaluate KNN, Decision Tree and ANN with exactly the same metrics.
+
+Run `python -m src.evaluate` from the project root.
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+from typing import Any, Sequence
+
+import matplotlib
+
+matplotlib.use("Agg")  # draw to files only, no window (safe on any machine)
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+from matplotlib.colors import LinearSegmentedColormap
+from sklearn.metrics import accuracy_score, confusion_matrix, precision_recall_fscore_support
+
+from src import config
+from src.features import load_split, load_vectorizer, transform_texts
+from src.train import load_model
+
+# Project palette (Section 9.1 of the plan)
+_BG, _CARD, _TEXT, _GRID, _CARAMEL = "#121212", "#262220", "#F5EBE0", "#8A8A8A", "#C68B59"
+
+
+# ---------------------------------------------------------------------------
+# Metrics
+# ---------------------------------------------------------------------------
+def compute_metrics(
+    y_true: Sequence[str],
+    y_pred: Sequence[str],
+    labels: Sequence[str] = config.CLASS_ORDER,
+) -> dict[str, Any]:
+    """Accuracy, per-class precision/recall/F1, macro averages and confusion matrix.
+
+    Rows of the confusion matrix are the TRUE classes and columns the PREDICTED
+    classes, both in the order given by `labels`. zero_division=0 gives 0 (not an
+    error) for a class that is never predicted.
+    """
+    labels = [str(label) for label in labels]
+    y_true = np.asarray(y_true, dtype=str)
+    y_pred = np.asarray(y_pred, dtype=str)
+    if len(y_true) == 0 or len(y_true) != len(y_pred):
+        raise ValueError("y_true and y_pred must be non-empty and have the same length.")
+
+    precision, recall, f1, support = precision_recall_fscore_support(
+        y_true, y_pred, labels=labels, zero_division=0
+    )
+    cm = confusion_matrix(y_true, y_pred, labels=labels)
+
+    per_class = {
+        label: {
+            "precision": round(float(precision[i]), 6),
+            "recall": round(float(recall[i]), 6),
+            "f1": round(float(f1[i]), 6),
+            "support": int(support[i]),
+        }
+        for i, label in enumerate(labels)
+    }
+    return {
+        "test_rows": int(len(y_true)),
+        "labels": labels,
+        "accuracy": round(float(accuracy_score(y_true, y_pred)), 6),
+        "macro_precision": round(float(precision.mean()), 6),
+        "macro_recall": round(float(recall.mean()), 6),
+        "macro_f1": round(float(f1.mean()), 6),
+        "weighted_f1": round(float(np.average(f1, weights=support)), 6),
+        "per_class": per_class,
+        "confusion_matrix": cm.tolist(),
+    }
+
+
+def evaluate_model(model, x_test, y_test, labels: Sequence[str] = config.CLASS_ORDER):
+    """Predict on the test matrix and compute all metrics. Returns (metrics, predictions)."""
+    y_pred = model.predict(x_test)
+    return compute_metrics(y_test, y_pred, labels), y_pred
+
+
+def meets_targets(metrics: dict[str, Any]) -> dict[str, bool]:
+    """Compare accuracy and macro-F1 with the targets of objective O3."""
+    accuracy_ok = metrics["accuracy"] >= config.TARGET_ACCURACY
+    macro_f1_ok = metrics["macro_f1"] >= config.TARGET_MACRO_F1
+    return {"accuracy_ok": accuracy_ok, "macro_f1_ok": macro_f1_ok, "all_met": accuracy_ok and macro_f1_ok}
+
+
+def save_metrics(metrics: dict[str, Any], path: Path | str = config.METRICS_PATH) -> Path:
+    """Write the metrics dict as JSON."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    return path
+
+
+def load_metrics(path: Path | str = config.METRICS_PATH) -> dict[str, Any]:
+    """Read a metrics JSON file."""
+    path = Path(path)
+    if not path.exists():
+        raise FileNotFoundError(f"{path} not found. Run: python -m src.evaluate")
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+# ---------------------------------------------------------------------------
+# Confusion matrix image
+# ---------------------------------------------------------------------------
+def plot_confusion_matrix(
+    cm: Sequence[Sequence[int]],
+    labels: Sequence[str],
+    path: Path | str,
+    title: str = "Confusion matrix (test set)",
+) -> Path:
+    """Save a heatmap. Each cell shows the count and the share of its TRUE class."""
+    cm = np.asarray(cm)
+    row_sums = cm.sum(axis=1, keepdims=True)
+    shares = np.divide(cm, row_sums, out=np.zeros(cm.shape, dtype=float), where=row_sums > 0)
+
+    cmap = LinearSegmentedColormap.from_list("tweetlens", [_CARD, _CARAMEL])
+    fig, ax = plt.subplots(figsize=(6.5, 5.2), facecolor=_BG)
+    ax.set_facecolor(_CARD)
+    ax.imshow(shares, cmap=cmap, vmin=0, vmax=1)
+
+    ax.set_xticks(range(len(labels)))
+    ax.set_yticks(range(len(labels)))
+    ax.set_xticklabels(labels, color=_TEXT)
+    ax.set_yticklabels(labels, color=_TEXT)
+    ax.set_xlabel("Predicted class", color=_TEXT)
+    ax.set_ylabel("True class", color=_TEXT)
+    ax.set_title(title, color=_TEXT, fontsize=13)
+    ax.tick_params(colors=_TEXT)
+    for spine in ax.spines.values():
+        spine.set_color(_GRID)
+
+    for i in range(cm.shape[0]):
+        for j in range(cm.shape[1]):
+            colour = "#121212" if shares[i, j] > 0.6 else _TEXT
+            ax.text(j, i, f"{cm[i, j]:,}\n({shares[i, j] * 100:.1f}%)",
+                    ha="center", va="center", color=colour, fontsize=11)
+
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(path, dpi=200, facecolor=fig.get_facecolor(), bbox_inches="tight")
+    plt.close(fig)
+    return path
+
+
+# ---------------------------------------------------------------------------
+# Error analysis
+# ---------------------------------------------------------------------------
+def find_misclassified(test_df: pd.DataFrame, y_pred: Sequence[str], confidence=None) -> pd.DataFrame:
+    """Return the rows where the prediction differs from the true label."""
+    table = test_df.reset_index(drop=True).copy()
+    if len(table) != len(y_pred):
+        raise ValueError("test_df and y_pred must have the same length.")
+
+    table["predicted"] = [str(p) for p in y_pred]
+    if confidence is not None:
+        table["confidence"] = np.round(np.asarray(confidence, dtype=float), 4)
+
+    wrong = table[config.LABEL_COLUMN].astype(str) != table["predicted"]
+    wanted = ["tweet_id", config.LABEL_COLUMN, "predicted", "confidence",
+              config.TEXT_COLUMN, config.CLEAN_TEXT_COLUMN]
+    errors = table.loc[wrong, [c for c in wanted if c in table.columns]]
+    return errors.rename(columns={config.LABEL_COLUMN: "true_label"}).reset_index(drop=True)
+
+
+def confusion_pairs(cm: Sequence[Sequence[int]], labels: Sequence[str]) -> list[dict[str, Any]]:
+    """Off-diagonal cells (the mistakes), largest first."""
+    cm = np.asarray(cm)
+    pairs = [
+        {"true": labels[i], "predicted": labels[j], "count": int(cm[i, j])}
+        for i in range(cm.shape[0])
+        for j in range(cm.shape[1])
+        if i != j and cm[i, j] > 0
+    ]
+    return sorted(pairs, key=lambda p: p["count"], reverse=True)
+
+
+# ---------------------------------------------------------------------------
+# Full evaluation of the primary model
+# ---------------------------------------------------------------------------
+def evaluate_primary(save: bool = True) -> dict[str, Any]:
+    """Evaluate the saved Logistic Regression on the saved test split."""
+    _, test_df = load_split()
+    vectorizer = load_vectorizer()
+    model = load_model()
+
+    if model.n_features_in_ != len(vectorizer.vocabulary_):
+        raise ValueError(
+            "The saved model and vectorizer do not match. Run: python -m src.features, "
+            "then python -m src.train, then python -m src.evaluate"
+        )
+
+    x_test = transform_texts(vectorizer, test_df[config.CLEAN_TEXT_COLUMN].astype(str))
+    y_test = test_df[config.LABEL_COLUMN].astype(str)
+    labels = [str(c) for c in model.classes_]
+
+    metrics, y_pred = evaluate_model(model, x_test, y_test, labels)
+    confidence = model.predict_proba(x_test).max(axis=1)
+
+    metrics["model"] = "Logistic Regression"
+    metrics["n_features"] = int(x_test.shape[1])
+    if config.LOGREG_INFO_PATH.exists():
+        info = json.loads(config.LOGREG_INFO_PATH.read_text(encoding="utf-8"))
+        metrics["best_C"] = info.get("best_C")
+    metrics["targets"] = {
+        "accuracy": config.TARGET_ACCURACY,
+        "macro_f1": config.TARGET_MACRO_F1,
+        **meets_targets(metrics),
+    }
+
+    errors = find_misclassified(test_df, y_pred, confidence)
+
+    if save:
+        save_metrics(metrics)
+        plot_confusion_matrix(metrics["confusion_matrix"], labels, config.CONFUSION_MATRIX_IMAGE)
+        config.MISCLASSIFIED_PATH.parent.mkdir(parents=True, exist_ok=True)
+        errors.to_csv(config.MISCLASSIFIED_PATH, index=False, encoding="utf-8")
+
+    return {"metrics": metrics, "errors": errors, "labels": labels}
+
+
+# ---------------------------------------------------------------------------
+# Script mode
+# ---------------------------------------------------------------------------
+def _write_notes(metrics: dict[str, Any], pairs: list[dict[str, Any]], n_errors: int) -> None:
+    """Write (or replace) the '## Day 2 Evaluation' section of docs/report_notes.md."""
+    t = metrics["targets"]
+    verdict = "MET" if t["all_met"] else "NOT MET (do one tuning pass and record it)"
+    lines = [
+        "## Day 2 Evaluation (written by python -m src.evaluate)",
+        f"- Model: {metrics['model']} (best C {metrics.get('best_C')}), evaluated once on the unseen test split "
+        f"({metrics['test_rows']:,} tweets)",
+        f"- Accuracy {metrics['accuracy']:.4f} (target {t['accuracy']}) | macro-F1 {metrics['macro_f1']:.4f} "
+        f"(target {t['macro_f1']}) | weighted-F1 {metrics['weighted_f1']:.4f} -> targets {verdict}",
+        f"- Macro precision {metrics['macro_precision']:.4f} | macro recall {metrics['macro_recall']:.4f}",
+        "- Per class (precision / recall / F1 / support):",
+    ]
+    for label, row in metrics["per_class"].items():
+        lines.append(f"  - {label}: {row['precision']:.4f} / {row['recall']:.4f} / {row['f1']:.4f} / {row['support']:,}")
+    lines.append(f"- Confusion matrix (rows = true, columns = predicted, order {metrics['labels']}):")
+    for label, row in zip(metrics["labels"], metrics["confusion_matrix"]):
+        lines.append(f"  - {label}: {row}")
+    lines.append(f"- Misclassified tweets: {n_errors:,} of {metrics['test_rows']:,}")
+    lines.append("- Most frequent mistakes (true -> predicted: count):")
+    for pair in pairs[:4]:
+        lines.append(f"  - {pair['true']} -> {pair['predicted']}: {pair['count']:,}")
+    lines += [
+        "- Files: models/metrics.json, docs/screenshots/confusion_matrix_logreg.png, "
+        "data/processed/misclassified_logreg.csv (local only)",
+    ]
+
+    existing = config.NOTES_PATH.read_text(encoding="utf-8") if config.NOTES_PATH.exists() else ""
+    existing = re.sub(r"\n?## Day 2 Evaluation.*?(?=\n## |\Z)", "", existing, flags=re.DOTALL).rstrip()
+    config.NOTES_PATH.parent.mkdir(parents=True, exist_ok=True)
+    config.NOTES_PATH.write_text(existing + "\n\n" + "\n".join(lines) + "\n", encoding="utf-8")
+
+
+def main() -> None:
+    # Tweets contain emojis; make sure printing them cannot crash a Windows console
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+
+    try:
+        result = evaluate_primary(save=True)
+    except (FileNotFoundError, ValueError) as error:
+        print(error)
+        raise SystemExit(1)
+
+    metrics, errors, labels = result["metrics"], result["errors"], result["labels"]
+    t = metrics["targets"]
+
+    print("=== Test-set results (Logistic Regression) ===")
+    print(f"Test tweets  : {metrics['test_rows']:,}")
+    print(f"Accuracy     : {metrics['accuracy']:.4f}   (target {t['accuracy']}) -> {'OK' if t['accuracy_ok'] else 'BELOW'}")
+    print(f"Macro-F1     : {metrics['macro_f1']:.4f}   (target {t['macro_f1']}) -> {'OK' if t['macro_f1_ok'] else 'BELOW'}")
+    print(f"Weighted-F1  : {metrics['weighted_f1']:.4f}")
+
+    print("\n=== Per-class metrics ===")
+    print(pd.DataFrame(metrics["per_class"]).T.round(4).to_string())
+
+    print("\n=== Confusion matrix (rows = true, columns = predicted) ===")
+    print(pd.DataFrame(metrics["confusion_matrix"], index=labels, columns=labels).to_string())
+    print(f"Matrix total = {int(np.sum(metrics['confusion_matrix'])):,} "
+          f"(must equal test size {metrics['test_rows']:,})")
+
+    pairs = confusion_pairs(metrics["confusion_matrix"], labels)
+    print("\n=== Most frequent mistakes ===")
+    for pair in pairs[:4]:
+        print(f"{pair['true']:>9s} -> {pair['predicted']:<9s} {pair['count']:,}")
+
+    n_show = min(config.ERROR_SAMPLE_SIZE, len(errors))
+    print(f"\n=== {n_show} random misclassified tweets (of {len(errors):,}) ===")
+    sample = errors.sample(n=n_show, random_state=config.RANDOM_SEED) if n_show else errors
+    for i, row in enumerate(sample.itertuples(index=False), start=1):
+        text = " ".join(str(getattr(row, config.TEXT_COLUMN)).split())
+        print(f"{i:>2}. true={row.true_label:<8s} predicted={row.predicted:<8s} confidence={row.confidence:.2f}")
+        print(f"    {text}")
+
+    print(f"\nSaved: {config.METRICS_PATH}")
+    print(f"Saved: {config.CONFUSION_MATRIX_IMAGE}")
+    print(f"Saved: {config.MISCLASSIFIED_PATH}")
+
+    _write_notes(metrics, pairs, len(errors))
+    print(f"Notes written to {config.NOTES_PATH}")
+
+
+if __name__ == "__main__":
+    main()
