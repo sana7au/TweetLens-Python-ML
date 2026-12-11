@@ -40,7 +40,7 @@ def test_tc16_totals_means_and_medians_equal_hand_calculation():
     # columns: total, mean, median, max, nonzero_tweets
     assert table.loc["likes"].tolist() == [16, 4.0, 3.0, 10, 3]
     assert table.loc["reposts"].tolist() == [4, 1.0, 1.0, 2, 3]
-    assert table.loc["engagement"].tolist() == [18, 4.5, 4.0, 12, 3]
+    assert table.loc["engagement"].tolist() == [20, 5.0, 4.0, 12, 3]
 
 
 def test_average_engagement_by_sentiment_equals_hand_calculation():
@@ -186,7 +186,7 @@ def test_an_empty_table_does_not_crash():
     assert result["summary"]["total"].tolist() == [0]
     assert result["summary"]["mean"].tolist() == [0.0]
     assert result["top"].empty
-    assert result["notes"] == []
+    assert result["notes"] == ["No reposts column was found, so only likes is summarized."]
 
 
 @pytest.mark.skipif(not config.CLEAN_DATA_PATH.exists(), reason="clean.csv has not been built yet")

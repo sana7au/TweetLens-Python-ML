@@ -290,13 +290,13 @@ def main() -> None:
 
     # TC16: 4 rows with known values, compared with a hand calculation
     # likes 10,0,5,1 -> total 16, mean 4.0, median 3.0 | reposts 2,0,1,1 -> 4, 1.0, 1.0
-    # likes + reposts 12,0,6,2 -> total 18, mean 4.5, median 4.0
+    # likes + reposts 12,0,6,2 -> total 20, mean 5.0, median 4.0
     tc16_table = summarize_engagement(pd.DataFrame({"likes": [10, 0, 5, 1], "reposts": [2, 0, 1, 1]}))
     actual = {
         row["metric"]: (int(row["total"]), float(row["mean"]), float(row["median"]))
         for row in tc16_table.to_dict("records")
     }
-    expected = {"likes": (16, 4.0, 3.0), "reposts": (4, 1.0, 1.0), "engagement": (18, 4.5, 4.0)}
+    expected = {"likes": (16, 4.0, 3.0), "reposts": (4, 1.0, 1.0), "engagement": (20, 5.0, 4.0)}
     tc16 = actual == expected
     print(f"\nTC16 check: {actual} -> {'PASS' if tc16 else 'FAIL'}")
 

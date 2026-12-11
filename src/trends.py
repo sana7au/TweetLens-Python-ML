@@ -57,7 +57,7 @@ def _period_start(stamps: pd.Series, freq: str) -> pd.Series:
     """Start of the day (UTC), or of the week (Monday), as a naive timestamp."""
     days = stamps.dt.tz_convert("UTC").dt.tz_localize(None).dt.normalize()
     if freq == "week":
-        days = days - pd.to_timedelta(days.dt.dayofweek, unit="D")
+        days = days - pd.to_timedelta(days.dt.day_of_week, unit="D")
     return days
 
 

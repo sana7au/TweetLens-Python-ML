@@ -155,7 +155,7 @@ def validate_dataframe(df: pd.DataFrame) -> tuple[pd.DataFrame, dict[str, Any]]:
             f"Columns found in your file: {found}."
         )
 
-    all_blank = work["text"].fillna("").astype(str).str.strip().eq("").all()
+    all_blank = (work["text"].isna() | work["text"].astype(str).str.strip().eq("")).all()
     if all_blank:
         raise ValidationError("The text column has no usable tweets (every row is blank).")
 
