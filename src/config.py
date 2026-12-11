@@ -113,3 +113,15 @@ MAX_TOP_HASHTAGS = 50          # upper limit of the Top-N slider
 NO_HASHTAGS_MESSAGE = (
     "No hashtags were found in the analyzed tweets, so there is nothing to rank here."
 )
+
+# Engagement analysis (module M11)
+LIKES_COLUMN = "likes"
+REPOSTS_COLUMN = "reposts"
+ENGAGEMENT_COLUMN = "engagement"   # likes + reposts of one tweet
+ENGAGEMENT_SUMMARY_COLUMNS = ["metric", "total", "mean", "median", "max", "nonzero_tweets"]
+DEFAULT_TOP_TWEETS = 10            # default size of the "most engaged tweets" table
+MAX_TOP_TWEETS = 50                # upper limit for that table
+NO_ENGAGEMENT_MESSAGE = (
+    "This file has no likes or reposts columns, so the engagement views are skipped. "
+    "Add a likes and/or reposts column (see the About and Help page) to see them."
+)

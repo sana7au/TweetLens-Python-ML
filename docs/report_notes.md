@@ -228,3 +228,24 @@ No warranties are given. The license may not give you all of the permissions nec
 - Top hashtags in this dataset: (write your top 3). They describe this sample only, not platform-wide trends.
 - A dataset without hashtags returns an empty table and a friendly message instead of an error (TC15).
 - The sentiment split shows which hashtags are mostly negative or positive; its totals equal the plain counts.
+
+## Day 3 Engagement (written by python -m src.engagement)
+- Likes and reposts are normalized to whole non-negative numbers; invalid values become 0
+- Engagement of a tweet = likes + reposts (only the columns that exist are added)
+- A file without likes and reposts columns gives an information message, not an error
+- TC16 (4 rows with known likes and reposts, totals/means/medians equal hand calculation): FAIL
+- TC17 (no likes or reposts columns gives 'not available', no error): PASS
+- Demo on the 14,427 training tweets (retweet_count mapped to reposts; this dataset has no likes column), analysis time 0.038 s:
+  - reposts: total 1,207, mean 0.0837, median 0, max 44, tweets above zero 764
+  - Note shown on the page: No likes column was found, so only reposts is summarized.
+  - Average per tweet by predicted sentiment:
+    - negative: 8,268 tweets, reposts 0.0873
+    - neutral: 3,579 tweets, reposts 0.0863
+    - positive: 2,580 tweets, reposts 0.0682
+
+### Day 3 Hour 3 observations
+- Likes and reposts are normalized first (invalid values become 0), so totals, means and medians are always safe to compute.
+- The airline dataset has only a retweet count and no likes column, so the demo shows the one-column case; the sample file on Day 3 Hour 4 will have simulated likes and reposts, labeled as simulated.
+- Most tweets have 0 reposts (write your share of tweets above zero), so the median is (write your median) while the mean is (write your mean); a few widely shared tweets pull the mean up.
+- Average reposts by predicted sentiment: (write the three values). Engagement figures describe this sample only.
+- A file with neither column shows an information message instead of an error (TC17).
