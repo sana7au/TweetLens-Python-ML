@@ -97,3 +97,11 @@ TREE_DEPTH_GRID = [10, 20, 40]    # small max_depth grid
 ANN_HIDDEN_UNITS = 128            # one hidden layer of 128 ReLU units
 ANN_MAX_ITER = 200
 MACRO_F1_REPORT_MARGIN_PP = 3.0   # plan: if another model beats Logistic Regression by more than 3 points of macro-F1, report it
+
+# Prediction (module M09)
+SENTIMENT_COLUMN = "sentiment"          # predicted label added to a table
+CONFIDENCE_COLUMN = "confidence"        # highest class probability
+PROBABILITY_PREFIX = "prob_"
+PROBABILITY_COLUMNS = [PROBABILITY_PREFIX + label for label in CLASS_ORDER]  # prob_negative, prob_neutral, prob_positive
+MAX_SINGLE_TEXT_CHARS = 1000            # limit for the Live Predictor text box
+SPEED_TEST_ROWS = 1000                  # plan: 1,000 rows in about 3 seconds

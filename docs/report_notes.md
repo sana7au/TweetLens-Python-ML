@@ -180,3 +180,28 @@ No warranties are given. The license may not give you all of the permissions nec
 - KNN has almost no training time but the largest prediction time (value s), because it compares each tweet with every training tweet.
 - Decision Tree is (weaker/similar) because trees split on single words and handle 10,000 sparse TF-IDF features poorly.
 - ANN is (similar/slightly better) but needed (value s) to train and gives no class weighting; Logistic Regression stays the default because (your reason: speed, probabilities, easy to explain).
+
+## Day 3 Prediction (written by python -m src.predict)
+- Models available for prediction: Logistic Regression, KNN, Decision Tree, ANN (default: Logistic Regression)
+- Vectorizer and 4 models loaded once in 0.14 s and cached in memory
+- Columns added to a table: sentiment, confidence, prob_negative, prob_neutral, prob_positive
+- Label = class with the highest probability; confidence = that probability
+- Uploaded text is cleaned with the same clean_text function and the same saved TF-IDF vectorizer as training
+- TC12 (hand-written tweets, Logistic Regression): PASS
+- TC11 (1,000 rows, every model, three probabilities sum to 1): PASS
+- Speed, 1,000 raw tweets cleaned and classified end to end (model loading excluded):
+  - Logistic Regression: 0.05 s
+  - KNN: 0.35 s
+  - Decision Tree: 0.05 s
+  - ANN: 0.06 s
+- Hand-written examples with Logistic Regression (kind: label, confidence):
+  - clearly positive: positive, 1.00
+  - clearly negative: negative, 0.97
+  - neutral: neutral, 0.87
+
+### Day 3 Hour 1 observations
+- Prediction reuses clean_text and the saved TF-IDF vectorizer, so uploaded tweets get the same treatment as training tweets; the vectorizer is only transformed, never refitted.
+- Label is the class with the highest probability and confidence is that probability, so the two always agree.
+- 1,000 raw tweets took (write your Logistic Regression time) s with Logistic Regression; KNN was the slowest at (write your KNN time) s because it compares each tweet with every training tweet.
+- Friendly errors cover empty text, text with only links or mentions, and over-long text (TC21).
+- Neutral example result: (write what the neutral tweet got and its confidence).
