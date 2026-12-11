@@ -249,3 +249,23 @@ No warranties are given. The license may not give you all of the permissions nec
 - Most tweets have 0 reposts (write your share of tweets above zero), so the median is (write your median) while the mean is (write your mean); a few widely shared tweets pull the mean up.
 - Average reposts by predicted sentiment: (write the three values). Engagement figures describe this sample only.
 - A file with neither column shows an information message instead of an error (TC17).
+
+## Day 3 Trends and Sample Data (written by python -m src.trends)
+- Trends: sentiment counts per day or per week (weeks start Monday), dates converted to UTC, only valid timestamps counted; empty periods are shown as zero
+- Rows with a missing or invalid date are ignored on the Trends page only and reported in a note (TC18)
+- No date column or no valid date gives an information message, not an error
+- TC18 (valid and invalid dates mixed): PASS
+- Sample file: data/sample/sample_tweets.csv, 300 tweets from the test split; likes, reposts and dates are SIMULATED (seed 42, dates from 2026-11-02 for 21 days); true sentiment label not included
+- Sample file through the whole pipeline in 0.59 s: 300 of 300 rows analyzed, 300 valid dates, trends days 21
+- Edge files (tests/data): all 4 run without a crash
+  - edge_empty.csv: friendly message: The file is empty. Please upload a CSV that contains tweets.
+  - edge_no_text_column.csv: friendly message: No text column found. The file needs a column named one of: text, tweet, content, full_text. Columns found in your file: tweet_id, comment, likes.
+  - edge_no_engagement.csv: processed, 8 rows, engagement available = False, valid dates 8, invalid dates 0
+  - edge_invalid_dates.csv: processed, 8 rows, engagement available = True, valid dates 5, invalid dates 3
+
+### Day 3 Hour 4 observations
+- The sample file uses real test-split tweets with SIMULATED likes, reposts and dates (seed 42); this is stated in data/sample/SAMPLE_DATA_NOTE.md, and must also be stated in the README and the report.
+- Trends use UTC dates, weeks start on Monday, and empty days are shown as zero so the chart has no misleading gaps.
+- Rows with invalid dates are ignored on the Trends page only (TC18); all other pages still use them.
+- The four edge files (empty, no text column, no engagement columns, invalid dates) all gave friendly results and no crash (NFR-05).
+- Day 3 summary: all analysis modules (predict, hashtags, engagement, trends) now have tests; Day 4 builds the user interface on top of them.

@@ -125,3 +125,28 @@ NO_ENGAGEMENT_MESSAGE = (
     "This file has no likes or reposts columns, so the engagement views are skipped. "
     "Add a likes and/or reposts column (see the About and Help page) to see them."
 )
+
+# Trends, sample data and edge files (module M12)
+CREATED_AT_COLUMN = "created_at"
+TREND_FREQUENCIES = ["day", "week"]
+DEFAULT_TREND_FREQUENCY = "day"
+TREND_COLUMNS = ["period", *CLASS_ORDER, "total"]   # period, negative, neutral, positive, total
+
+NO_TIMESTAMPS_MESSAGE = (
+    "This file has no date column, so the Time Trends page is skipped. "
+    "Add a created_at, date or timestamp column (see the About and Help page) to see it."
+)
+NO_VALID_DATES_MESSAGE = (
+    "None of the dates in this file could be read, so the Time Trends page is skipped. "
+    "Use a format such as 2026-11-02 14:30:00."
+)
+
+# Bundled sample file for demos (FR-02). Likes, reposts and dates are SIMULATED.
+SAMPLE_DATA_PATH = ROOT_DIR / "data" / "sample" / "sample_tweets.csv"
+SAMPLE_NOTE_PATH = ROOT_DIR / "data" / "sample" / "SAMPLE_DATA_NOTE.md"
+SAMPLE_ROWS = 300
+SAMPLE_START_DATE = "2026-11-02"   # a Monday, so the weekly view starts cleanly
+SAMPLE_DAYS = 21                   # simulated dates cover three full weeks
+
+# Edge-case CSV files used by the tests (Section 13, Day 3 Hour 4)
+EDGE_DATA_DIR = ROOT_DIR / "tests" / "data"
