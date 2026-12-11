@@ -205,3 +205,26 @@ No warranties are given. The license may not give you all of the permissions nec
 - 1,000 raw tweets took (write your Logistic Regression time) s with Logistic Regression; KNN was the slowest at (write your KNN time) s because it compares each tweet with every training tweet.
 - Friendly errors cover empty text, text with only links or mentions, and over-long text (TC21).
 - Neutral example result: (write what the neutral tweet got and its confidence).
+
+## Day 3 Hashtags (written by python -m src.hashtags)
+- Hashtags are extracted from the raw text with a case-insensitive regular expression (#A and #a are one hashtag); numbers such as #1 are ignored
+- Counting rule: every occurrence counts; the 'tweets' column shows in how many tweets a hashtag appears
+- 'Trending' means most frequent in the uploaded dataset, not platform-wide trends
+- TC14 (#A, #a, #B gives a = 2, b = 1): PASS
+- TC15 (no hashtags gives an empty result and a friendly message): PASS
+- Demo on the 14,427 cleaned training tweets (predicted sentiment from Logistic Regression), analysis time 0.199 s:
+  - Tweets with at least one hashtag: 2,231 of 14,427 (15.5%)
+  - Hashtag occurrences: 3,306 | unique hashtags: 1,888
+  - Top hashtags (hashtag: count in tweets):
+    - #destinationdragons: 81 in 81 tweets
+    - #fail: 68 in 67 tweets
+    - #jetblue: 48 in 48 tweets
+    - #unitedairlines: 45 in 45 tweets
+    - #customerservice: 36 in 36 tweets
+
+### Day 3 Hour 2 observations
+- Hashtags are read from the raw text because cleaning removes the # sign; matching is case-insensitive, so #A and #a count together (TC14).
+- Only (write your share)% of the training tweets contain a hashtag, so the hashtag views are most useful for datasets where hashtags are common.
+- Top hashtags in this dataset: (write your top 3). They describe this sample only, not platform-wide trends.
+- A dataset without hashtags returns an empty table and a friendly message instead of an error (TC15).
+- The sentiment split shows which hashtags are mostly negative or positive; its totals equal the plain counts.

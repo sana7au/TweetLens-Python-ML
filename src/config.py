@@ -105,3 +105,11 @@ PROBABILITY_PREFIX = "prob_"
 PROBABILITY_COLUMNS = [PROBABILITY_PREFIX + label for label in CLASS_ORDER]  # prob_negative, prob_neutral, prob_positive
 MAX_SINGLE_TEXT_CHARS = 1000            # limit for the Live Predictor text box
 SPEED_TEST_ROWS = 1000                  # plan: 1,000 rows in about 3 seconds
+
+# Hashtag analysis (module M10)
+HASHTAG_COUNT_COLUMNS = ["hashtag", "count", "tweets"]
+DEFAULT_TOP_HASHTAGS = 10      # default value of the Top-N slider
+MAX_TOP_HASHTAGS = 50          # upper limit of the Top-N slider
+NO_HASHTAGS_MESSAGE = (
+    "No hashtags were found in the analyzed tweets, so there is nothing to rank here."
+)
