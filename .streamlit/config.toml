@@ -1,0 +1,17 @@
+# TweetLens theme (Section 9.1 of the plan).
+# Keep these colors in sync with src/theme.py (a test checks that they match).
+
+[theme]
+base = "dark"
+primaryColor = "#C68B59"
+backgroundColor = "#121212"
+secondaryBackgroundColor = "#262220"
+textColor = "#F5EBE0"
+font = "sans serif"
+
+[server]
+# Upload cap of 20 MB (NFR-15); must equal MAX_UPLOAD_MB in src/config.py
+maxUploadSize = 20
+
+[browser]
+gatherUsageStats = false

@@ -262,3 +262,13 @@ No warranties are given. The license may not give you all of the permissions nec
     - negative: 8,268 tweets, reposts 0.0873
     - neutral: 3,579 tweets, reposts 0.0863
     - positive: 2,580 tweets, reposts 0.0682
+
+
+    ## Day 4 Interface
+### Day 4 Hour 1 (theme and app skeleton)
+- Theme: black #121212 background, charcoal #262220 sidebar and cards, cream #F5EBE0 text, caramel #C68B59 accent; sentiment colors fixed everywhere: positive skin #F2D3B8, neutral gray #8A8A8A, negative brown #A5673F
+- Colors are stored once in src/theme.py and once in .streamlit/config.toml; a test checks that both agree (NFR-10); contrast tests check that text and chart colors are readable on the dark background
+- Navigation: st.navigation in app.py with 9 entries (Home plus the 8 pages of the plan); one list of pages (PAGES in src/theme.py)
+- Session state: results, source_name, is_sample, model_name, load_sample_requested; pages without data show a friendly message through require_results (no traceback)
+- Upload cap of 20 MB is set in .streamlit/config.toml (NFR-15) and equals MAX_UPLOAD_MB in config.py
+- Home page has a 3-step guide and quick-start buttons: a new user reaches the upload page in one click (NFR-04)

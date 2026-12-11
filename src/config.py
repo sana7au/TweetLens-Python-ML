@@ -150,3 +150,9 @@ SAMPLE_DAYS = 21                   # simulated dates cover three full weeks
 
 # Edge-case CSV files used by the tests (Section 13, Day 3 Hour 4)
 EDGE_DATA_DIR = ROOT_DIR / "tests" / "data"
+
+
+# App skeleton (module M13)
+APP_TITLE = "TweetLens"
+APP_SUBTITLE = "Twitter Trend Analyzer"
+STREAMLIT_CONFIG_PATH = ROOT_DIR / ".streamlit" / "config.toml"
