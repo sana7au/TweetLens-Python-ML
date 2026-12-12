@@ -17,6 +17,7 @@ Pages only call these helpers and the functions of the other src modules.
 from __future__ import annotations
 
 import html
+import time
 from numbers import Integral
 from string import Template
 from typing import Any, Sequence
@@ -189,11 +190,13 @@ def models_ready() -> bool:
 # Session state
 # ---------------------------------------------------------------------------
 STATE_DEFAULTS: dict[str, Any] = {
-    "results": None,                      # dict returned by src.trends.run_pipeline
+    "results": None,                      # dict returned by src.trends.run_pipeline (plus model_name)
     "source_name": None,                  # file name shown in the sidebar
+    "source_id": None,                    # identifies the analyzed file (name + size) or 'sample'
     "is_sample": False,                   # True when the bundled sample file is loaded
     "model_name": config.DEFAULT_MODEL,   # model chosen in the selector
     "load_sample_requested": False,       # set by the Home page, handled by Upload and Analyze
+    "uploader_key": 0,                    # changed to empty the file uploader
 }
 
 
@@ -204,11 +207,17 @@ def init_state() -> None:
             st.session_state[key] = value
 
 
-def set_results(results: dict[str, Any], source_name: str, is_sample: bool = False) -> None:
+def set_results(
+    results: dict[str, Any],
+    source_name: str,
+    is_sample: bool = False,
+    source_id: str | None = None,
+) -> None:
     """Store the analysis results so every page can use them."""
     st.session_state["results"] = results
     st.session_state["source_name"] = source_name
     st.session_state["is_sample"] = bool(is_sample)
+    st.session_state["source_id"] = source_id
 
 
 def get_results() -> dict[str, Any] | None:
@@ -221,7 +230,7 @@ def clear_results() -> None:
     st.session_state["results"] = None
     st.session_state["source_name"] = None
     st.session_state["is_sample"] = False
-
+    st.session_state["source_id"] = None
 
 def has_results() -> bool:
     return get_results() is not None
@@ -245,7 +254,35 @@ def request_sample_load() -> None:
     """Ask the Upload and Analyze page to analyze the bundled sample file."""
     st.session_state["load_sample_requested"] = True
 
+# ---------------------------------------------------------------------------
+# Cached loaders (plan Section 9.3: st.cache_resource for models, st.cache_data for processing)
+# ---------------------------------------------------------------------------
+@st.cache_resource(show_spinner=False)
+def load_artifacts(model_name: str):
+    """Load the vectorizer and one model once and keep them for every user and page.
 
+    Returns (vectorizer, model). If the model name is unknown or its file is missing,
+    a ValueError or FileNotFoundError with a readable message is raised.
+    """
+    from src import predict  # imported here so theme.py stays light for pages that need no model
+
+    return predict.get_vectorizer(), predict.get_model(model_name)
+
+
+@st.cache_data(show_spinner=False, max_entries=8)
+def analyze_bytes(data: bytes, model_name: str) -> dict[str, Any]:
+    """Run the whole analysis for one file and cache the result.
+
+    The same file with the same model is processed only once. A bad file gives
+    {'ok': False, 'error': message}. The processing time of the real run is stored in
+    'seconds' (it is the time of the first run, not of a cache hit).
+    """
+    from src.trends import run_pipeline
+
+    started = time.perf_counter()
+    result = run_pipeline(data, model_name=model_name)
+    result["seconds"] = round(time.perf_counter() - started, 3)
+    return result
 # ---------------------------------------------------------------------------
 # App setup and sidebar
 # ---------------------------------------------------------------------------

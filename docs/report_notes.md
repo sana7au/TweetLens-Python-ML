@@ -272,3 +272,13 @@ No warranties are given. The license may not give you all of the permissions nec
 - Session state: results, source_name, is_sample, model_name, load_sample_requested; pages without data show a friendly message through require_results (no traceback)
 - Upload cap of 20 MB is set in .streamlit/config.toml (NFR-15) and equals MAX_UPLOAD_MB in config.py
 - Home page has a 3-step guide and quick-start buttons: a new user reaches the upload page in one click (NFR-04)
+
+### Day 4 Hour 2 (Upload and Analyze page)
+- Page flow: choose data (upload or sample button), validate, clean, TF-IDF, predict with a spinner, data-quality cards, preview table; results stored in session state for the other pages
+- Data-quality cards: rows in, blank text, duplicates, empty after cleaning, rows analyzed; the caption shows in - removed = analyzed (FR-07)
+- Caching: st.cache_resource loads the vectorizer and the chosen model once; st.cache_data caches the analysis per file and model, so filters never re-process the file (plan Section 9.3)
+- Errors: validation problems are shown as readable messages (TC05); any unexpected error becomes a generic message, never a traceback (NFR-05)
+- Model selector offers Logistic Regression (default), KNN, Decision Tree and ANN; changing it analyzes the loaded file or sample again (FR-11)
+- The loaded data survives visits to other pages because it is stored in session state; the uploader itself empties when the page is left
+- Sample file path and the 4 edge files were tried in the browser: (write what you saw, for example "no text column gave the friendly message, no traceback")
+- Time for the sample file: (write the seconds shown in the green message)
