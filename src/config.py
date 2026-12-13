@@ -170,3 +170,9 @@ NO_MATCH_MESSAGE = (
     "No tweets match the current filters. Widen the confidence range, select more "
     "sentiments or clear the keyword."
 )
+
+
+# Hashtags and Engagement pages (module M16)
+NO_HASHTAG_MATCH_MESSAGE = "No hashtag matches this search. Clear the search box to see all hashtags."
+NO_TOP_TWEETS_MESSAGE = "No tweet has a value above 0 for this metric, so there is nothing to rank."
+METRIC_LABELS = {"likes": "Likes", "reposts": "Reposts", "engagement": "Likes + reposts"}

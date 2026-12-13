@@ -120,7 +120,32 @@ def search_hashtags(table: pd.DataFrame, query: str | None) -> pd.DataFrame:
     mask = table["hashtag"].astype(str).str.contains(word, regex=False)
     return table.loc[mask].reset_index(drop=True)
 
+def sentiment_counts_for(
+    df: pd.DataFrame,
+    hashtags: Sequence[str],
+    sentiment_column: str = config.SENTIMENT_COLUMN,
+) -> pd.DataFrame:
+    """Sentiment split for a chosen list of hashtags, in the order given.
 
+    Columns: hashtag, negative, neutral, positive, total. The page passes the hashtags
+    left after the Top-N slider and the search box, so the stacked bars always show
+    the same hashtags as the plain bar chart. A hashtag that does not occur gets zeros.
+    """
+    if sentiment_column not in df.columns:
+        raise KeyError(f"Column '{sentiment_column}' not found. Run predict_dataframe first.")
+
+    work = df.reset_index(drop=True)
+    tag_lists = tweet_hashtags(work)
+    labels = work[sentiment_column].astype(str).tolist()
+    pair_counts = Counter(
+        (tag, label) for tags, label in zip(tag_lists, labels) for tag in tags
+    )
+
+    rows = []
+    for tag in hashtags:
+        counts = [pair_counts.get((str(tag), label), 0) for label in config.CLASS_ORDER]
+        rows.append([str(tag), *counts, sum(counts)])
+    return pd.DataFrame(rows, columns=["hashtag", *config.CLASS_ORDER, "total"])
 # ---------------------------------------------------------------------------
 # Everything the Hashtags page needs, in one call
 # ---------------------------------------------------------------------------

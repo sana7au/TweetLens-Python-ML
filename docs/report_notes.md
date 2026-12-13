@@ -291,3 +291,12 @@ No warranties are given. The license may not give you all of the permissions nec
 - Keyword search is case-insensitive and literal (characters such as ? are not patterns); confidence is the highest class probability, so the slider range starts near 0.33 in practice
 - Browser check on the sample file: (write what you saw, for example "removing negative dropped the total from N to M and the donut lost its brown slice")
 - Low-confidence share on the sample: (write the percentage shown under the histogram)
+
+### Day 4 Hour 4 (Hashtags and Engagement pages)
+- Hashtags page: 3 KPI cards, Top-N slider, search box, bar chart of the counts, stacked sentiment bars for the same hashtags, ranking table; the search and the slider update charts and table together (FR-15, FR-16, FR-28)
+- Stacked bar totals equal the plain counts because both charts use the same hashtag list (helper sentiment_counts_for in src/hashtags.py)
+- Engagement page: metric selector (likes, reposts, engagement = likes + reposts), KPI cards (total, mean, median, highest), average per tweet by sentiment, summary table, top engaged tweets with a slider (FR-17 to FR-19)
+- Missing data: no hashtags, no search match, no likes or reposts columns, or all values 0 all show information messages, never errors (FR-20, TC15, TC17)
+- Wording on the pages: 'frequent' means frequent in the uploaded data, not platform-wide; the sample-only footer is on every page (NFR-13)
+- Browser check: (write what you saw, for example "edge_no_engagement.csv showed the information message on Engagement and still showed #fail on Hashtags")
+- Top hashtag on the sample file: (write it) with (count) uses; share of tweets with a hashtag: (write the percentage from the KPI card)
