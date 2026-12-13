@@ -156,3 +156,17 @@ EDGE_DATA_DIR = ROOT_DIR / "tests" / "data"
 APP_TITLE = "TweetLens"
 APP_SUBTITLE = "Twitter Trend Analyzer"
 STREAMLIT_CONFIG_PATH = ROOT_DIR / ".streamlit" / "config.toml"
+
+
+
+# Sentiment dashboard (module M15)
+DASHBOARD_TABLE_ROWS = 500                # most rows drawn in the tweet table
+DEFAULT_CONFIDENCE_RANGE = (0.0, 1.0)     # slider start values
+CONFIDENCE_STEP = 0.01
+HISTOGRAM_BIN_SIZE = 0.05                 # bins of 5 percentage points
+LOW_CONFIDENCE_LIMIT = 0.5                # below this the label is "less certain"
+TABLE_SORT_OPTIONS = ["Original order", "Confidence, high to low", "Confidence, low to high"]
+NO_MATCH_MESSAGE = (
+    "No tweets match the current filters. Widen the confidence range, select more "
+    "sentiments or clear the keyword."
+)

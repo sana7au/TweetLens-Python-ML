@@ -282,3 +282,12 @@ No warranties are given. The license may not give you all of the permissions nec
 - The loaded data survives visits to other pages because it is stored in session state; the uploader itself empties when the page is left
 - Sample file path and the 4 edge files were tried in the browser: (write what you saw, for example "no text column gave the friendly message, no traceback")
 - Time for the sample file: (write the seconds shown in the green message)
+
+### Day 4 Hour 3 (Sentiment Dashboard)
+- Page content: 4 KPI cards (total, % positive, neutral, negative), donut chart, confidence histogram stacked by class, searchable tweet table; a caption under each chart
+- Filters (sidebar): sentiment multi-select, confidence range slider, keyword box, reset button; one filtered table feeds the cards, both charts and the tweet table, so everything updates together without a page reload (FR-13, FR-14, FR-28)
+- Logic is in src/dashboard.py (filter_tweets, percentages, sentiment_summary, kpis, table_view); the page only draws
+- Percentages use the largest-remainder method on tenths of a percent, so the three classes always total exactly 100.0 (TC19)
+- Keyword search is case-insensitive and literal (characters such as ? are not patterns); confidence is the highest class probability, so the slider range starts near 0.33 in practice
+- Browser check on the sample file: (write what you saw, for example "removing negative dropped the total from N to M and the donut lost its brown slice")
+- Low-confidence share on the sample: (write the percentage shown under the histogram)
