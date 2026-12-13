@@ -216,3 +216,11 @@ PROJECT_INFO = {
     "Instructor": "Mr. Mustajab Hussain, Lecturer, Department of CS",
 }
 PROJECT_TEAM = [("Uzbar Azeem", "245381"), ("Sana Fatima", "245207")]
+
+
+# Test suite (module M19)
+TESTCASE_TABLE_CSV = ROOT_DIR / "docs" / "test_case_table.csv"
+MANUAL_RESULTS_PATH = ROOT_DIR / "docs" / "manual_test_results.json"   # result of the manual case TC24
+TC22_ROWS = 5000                 # TC22: rows in the performance test
+TC22_LIMIT_SECONDS = 10.0        # NFR-01
+TEST_CELL_MAX_CHARS = 170        # longest text in one cell of the report table

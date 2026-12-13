@@ -1,0 +1,25 @@
+﻿tc,area,module,input,expected,actual,status
+TC01,Preprocess,M03,Check this https://t.co/abc @United #Delayed!!,No URL or mention; lower-case; the word delayed is kept,'check this delayed!!',PASS
+TC02,Preprocess,M03,not happy with the service,The word not is still present,'not happy with the service',PASS
+TC03,Preprocess,M03,File with repeated identical tweets,Duplicates removed; removed count reported,"removed_duplicates=2, rows_out=2",PASS
+TC04,Preprocess,M03,Rows with blank or missing text,Rows dropped; count reported,"removed_missing=3, rows_out=1",PASS
+TC05,Validator,M04,CSV with no text column,Friendly error listing accepted column names,"No text column found. The file needs a column named one of: text, tweet, content, full_text. Columns found in your file: tweet_id, comment.",PASS
+TC06,Validator,M04,Headers named tweet and retweets,Mapped to text and reposts,"mapped_columns={'text': 'tweet', 'reposts': 'retweets'}",PASS
+TC07,Validator,M04,Empty CSV file,Message that the file is empty,The file is empty. Please upload a CSV that contains tweets.,PASS
+TC08,Validator,M04,File saved in latin-1 encoding,Loads without crash,"loaded with encoding latin-1, text 'café is nice'",PASS
+TC09,Features,M05,Fit vectorizer; inspect vocabulary,Vocabulary built from training data only; test words not in training are ignored,"vocabulary ['bad', 'good', 'service']; test-only word 'zebra' ignored; matrix shape (2, 3)",PASS
+TC10,Features,M05,Stratified split,Class proportions in train and test within 1% of full data,real data: largest class-share gap 0.016 points (limit 1),PASS
+TC11,Model,"M06, M09",Predict probabilities for 100 rows,Each row's 3 probabilities sum to 1,"100 rows, probability sums between 1.000000 and 1.000000",PASS
+TC12,Model,M09,Obviously positive and obviously negative sentences,Predicted as positive and negative respectively,positive sentence -> positive (1.00); negative sentence -> negative (0.98),PASS
+TC13,Evaluate,M07,Compare metrics.json with scikit-learn recomputation,Same accuracy; confusion matrix sums to test size,"accuracy saved 0.7911, recomputed 0.7911; confusion matrix total 2,886 = test size 2,886",PASS
+TC14,Hashtags,M10,"Tweets with #A, #a and #B","a counted twice, b once (case-insensitive)","{'a': 2, 'b': 1}",PASS
+TC15,Hashtags,M10,Tweets with no hashtags,Empty result and a friendly message,"empty result = True; message: No hashtags were found in the analyzed tweets, so there is nothing to rank here.",PASS
+TC16,Engagement,M11,4 rows with known likes and reposts,"Totals, means and medians equal hand calculation","(total, mean, median) per metric: {'likes': (16, 4.0, 3.0), 'reposts': (4, 1.0, 1.0), 'engagement': (20, 5.0, 4.0)}",PASS
+TC17,Engagement,"M11, M16",File with no likes or reposts columns,"Information message, no error","available=False; message: This file has no likes or reposts columns, so the engagement views are skipped. Add a likes and/or reposts column (see the About and Help page) to see them.",PASS
+TC18,Trends,"M12, M17",Valid and invalid dates mixed,Valid dates grouped correctly; invalid ignored with a note,"day counts [('2026-11-02', 2, 0, 1, 3), ('2026-11-03', 0, 1, 0, 1)]; valid dates 4; invalid dates ignored 2",PASS
+TC19,UI,M15,Upload sample file,KPI counts equal row count; percentages total 100,KPI tweets 300 (rows 300); percentages total 100.0,PASS
+TC20,UI,M15,Change sentiment filter and keyword,Charts and table update at once; counts correct,"sentiment filter 'negative': 2 tweets in cards, 2 table rows; keyword 'thanks': 2 tweets in cards, 2 table rows",PASS
+TC21,UI,M17,Live Predictor with empty text and with a 300-character text,Empty: asks for text. Long: returns a prediction,empty text -> asks for text: True; 300-character text -> prediction 'Positive',PASS
+TC22,Performance,M20,"5,000-row CSV",Full analysis in 10 seconds or less,"5,000 of 5,000 rows analyzed in 0.36 s (limit 10 s, models already loaded)",PASS
+TC23,Export,M18,Download results,CSV contains original columns plus sentiment and confidence,"300 rows; columns ['tweet_id', 'text', 'likes', 'reposts', 'created_at', 'sentiment', 'confidence', 'prob_negative', 'prob_neutral', 'prob_positive']",PASS
+TC24,Install,"M20, M24",New virtual environment from requirements.txt (manual test),App starts and all pages open without error,"Not run yet (manual test, Day 5 Hour 4). requirements.txt lists all libraries.",PENDING
