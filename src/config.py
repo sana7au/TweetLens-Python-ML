@@ -176,3 +176,24 @@ NO_MATCH_MESSAGE = (
 NO_HASHTAG_MATCH_MESSAGE = "No hashtag matches this search. Clear the search box to see all hashtags."
 NO_TOP_TWEETS_MESSAGE = "No tweet has a value above 0 for this metric, so there is nothing to rank."
 METRIC_LABELS = {"likes": "Likes", "reposts": "Reposts", "engagement": "Likes + reposts"}
+
+
+
+# Time Trends, Live Predictor and Model Performance pages (module M17)
+TREND_FREQUENCY_LABELS = {"day": "Day", "week": "Week"}   # keys equal TREND_FREQUENCIES
+
+# (key, button label, text) of the one-click examples on the Live Predictor page
+LIVE_EXAMPLES = [
+    ("positive", "Positive example", "Thank you so much, great flight and a wonderful crew!"),
+    ("negative", "Negative example", "Worst airline ever. My bag is lost and the flight was delayed again!!"),
+    ("neutral", "Neutral example", "What time does the flight to Dallas leave tomorrow?"),
+]
+LIVE_EMPTY_MESSAGE = "Please type a tweet first, or press one of the example buttons."
+DOMAIN_NOTE = (
+    "The model was trained on airline tweets, so tweets about other topics (politics, sports, "
+    "products) can be classified less reliably. Neutral tweets and sarcasm are the hardest cases."
+)
+NO_METRICS_MESSAGE = (
+    "The model metrics were not found. Run `python -m src.train` once in the project folder, "
+    "then reload this page."
+)

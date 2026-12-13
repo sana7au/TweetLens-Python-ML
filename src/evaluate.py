@@ -448,6 +448,43 @@ def run_comparison_report() -> None:
     print(f"Notes written to {config.NOTES_PATH}")
     
 
+
+# ---------------------------------------------------------------------------
+# Loaders for the Model Performance page (module M17)
+# ---------------------------------------------------------------------------
+_COMPARISON_METRIC_COLUMNS = ["accuracy", "macro_precision", "macro_recall", "macro_f1", "weighted_f1"]
+
+
+def load_all_metrics() -> dict[str, dict[str, Any]]:
+    """Saved metrics of every evaluated model, keyed by display name, registry order first.
+
+    Reads models/metrics_all_models.json (written by the comparison step). If that file is
+    missing, the Logistic Regression metrics.json is used alone, so a deployment that ships
+    only the primary model still works. Raises FileNotFoundError if neither file exists.
+    """
+    if config.MODEL_METRICS_PATH.exists():
+        data = load_metrics(config.MODEL_METRICS_PATH)
+        ordered = {name: data[name] for name in config.MODEL_FILES if name in data}
+        ordered.update({name: value for name, value in data.items() if name not in ordered})
+        return ordered
+    return {config.DEFAULT_MODEL: load_metrics(config.METRICS_PATH)}
+
+
+def comparison_from_metrics(all_metrics: dict[str, dict[str, Any]]) -> pd.DataFrame:
+    """One row per model with accuracy, macro precision/recall/F1 and weighted F1."""
+    rows = [
+        {"model": name, **{column: metrics[column] for column in _COMPARISON_METRIC_COLUMNS}}
+        for name, metrics in all_metrics.items()
+    ]
+    return pd.DataFrame(rows, columns=["model", *_COMPARISON_METRIC_COLUMNS])
+
+
+def load_comparison_table() -> pd.DataFrame:
+    """The saved models/model_comparison.csv, or a table built from the saved metrics if it is missing."""
+    if config.MODEL_COMPARISON_PATH.exists():
+        return pd.read_csv(config.MODEL_COMPARISON_PATH)
+    return comparison_from_metrics(load_all_metrics())
+    
 # ---------------------------------------------------------------------------
 # Script mode
 # ---------------------------------------------------------------------------

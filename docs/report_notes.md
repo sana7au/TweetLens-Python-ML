@@ -300,3 +300,13 @@ No warranties are given. The license may not give you all of the permissions nec
 - Wording on the pages: 'frequent' means frequent in the uploaded data, not platform-wide; the sample-only footer is on every page (NFR-13)
 - Browser check: (write what you saw, for example "edge_no_engagement.csv showed the information message on Engagement and still showed #fail on Hashtags")
 - Top hashtag on the sample file: (write it) with (count) uses; share of tweets with a hashtag: (write the percentage from the KPI card)
+
+
+## Day 5 Finish and QA
+### Day 5 Hour 1 (Time Trends, Live Predictor, Model Performance)
+- Time Trends: Day/Week toggle line chart (weeks start Monday, UTC), 4 KPI cards, numbers table; tweets with an invalid date are ignored on this page only and counted in a note; no date column or no valid date shows an information message (FR-20, FR-21, TC18)
+- Live Predictor: text box with 3 example buttons, predicted label, confidence, probability bars for the three classes, model selector; empty text asks for text, a text with only links gives a warning, a 300-character text works (FR-11, FR-22, TC21)
+- Model Performance: model dropdown, accuracy and macro precision/recall/F1 cards with target notes, per-class table, confusion matrix heatmap, comparison table and chart; values are read from metrics.json and metrics_all_models.json, so the page equals the files (FR-23, FR-24, TC13)
+- Without metrics_all_models.json the page shows only Logistic Regression, which is what the Streamlit Cloud deployment contains
+- Non-airline tweets tried in the Live Predictor (write what you saw): "I love this new phone" -> (label, confidence); "The election results were announced today" -> (label, confidence); "This pizza was terrible" -> (label, confidence). This is the domain-shift limitation of the report
+- Neutral example result: (write label and confidence); Sample file trend: (write first and last date and the busiest day)
