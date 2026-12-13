@@ -197,3 +197,22 @@ NO_METRICS_MESSAGE = (
     "The model metrics were not found. Run `python -m src.train` once in the project folder, "
     "then reload this page."
 )
+
+
+# Export, template and About page (module M18)
+RESULTS_FILE_SUFFIX = "_tweetlens_results.csv"
+TEMPLATE_FILE_NAME = "tweetlens_template.csv"
+EXPORT_HELPER_COLUMNS = [CLEAN_TEXT_COLUMN, HASHTAGS_COLUMN]   # internal columns left out of the download
+
+# Replace the placeholder after you push the project (Day 1 Hour 1, Step 7)
+REPO_URL = "https://github.com/<your-username>/tweetlens-ai"
+LIVE_URL = ""   # optional Streamlit Community Cloud link (Day 7 Hour 1)
+
+PROJECT_INFO = {
+    "University": "Air University, Aerospace and Aviation Campus, Kamra",
+    "Department": "Computer Science",
+    "Course": "Artificial Intelligence",
+    "Class": "BSCS-F24B (VB)",
+    "Instructor": "Mr. Mustajab Hussain, Lecturer, Department of CS",
+}
+PROJECT_TEAM = [("Uzbar Azeem", "245381"), ("Sana Fatima", "245207")]

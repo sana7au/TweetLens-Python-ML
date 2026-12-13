@@ -100,17 +100,17 @@ def meets_targets(metrics: dict[str, Any]) -> dict[str, bool]:
     return {"accuracy_ok": accuracy_ok, "macro_f1_ok": macro_f1_ok, "all_met": accuracy_ok and macro_f1_ok}
 
 
-def save_metrics(metrics: dict[str, Any], path: Path | str = config.METRICS_PATH) -> Path:
+def save_metrics(metrics: dict[str, Any], path: Path | str | None = None) -> Path:
     """Write the metrics dict as JSON."""
-    path = Path(path)
+    path = Path(config.METRICS_PATH if path is None else path)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     return path
 
 
-def load_metrics(path: Path | str = config.METRICS_PATH) -> dict[str, Any]:
+def load_metrics(path: Path | str | None = None) -> dict[str, Any]:
     """Read a metrics JSON file."""
-    path = Path(path)
+    path = Path(config.METRICS_PATH if path is None else path)
     if not path.exists():
         raise FileNotFoundError(f"{path} not found. Run: python -m src.evaluate")
     return json.loads(path.read_text(encoding="utf-8"))
@@ -484,7 +484,7 @@ def load_comparison_table() -> pd.DataFrame:
     if config.MODEL_COMPARISON_PATH.exists():
         return pd.read_csv(config.MODEL_COMPARISON_PATH)
     return comparison_from_metrics(load_all_metrics())
-    
+
 # ---------------------------------------------------------------------------
 # Script mode
 # ---------------------------------------------------------------------------

@@ -15,7 +15,7 @@ from typing import Any
 import pandas as pd
 import streamlit as st
 
-from src import config, predict, theme
+from src import config, export, predict, theme
 
 theme.init_state()
 theme.page_header(
@@ -150,6 +150,16 @@ def show_results(results: dict[str, Any]) -> None:
     if config.CONFIDENCE_COLUMN in preview.columns:
         preview[config.CONFIDENCE_COLUMN] = preview[config.CONFIDENCE_COLUMN].round(3)
     st.dataframe(preview, hide_index=True)
+    
+    st.download_button(
+        "Download results as CSV",
+        data=export.results_csv_bytes(labeled),
+        file_name=export.results_filename(name),
+        mime="text/csv",
+        key="download_results",
+        help="All analyzed tweets with the original columns plus sentiment, confidence and probabilities.",
+    )
+    st.caption("The file has one row per analyzed tweet. Rows removed as blank or duplicate are not included.")
 
     st.info(NEXT_STEP_TEXT)
     if st.button("Clear loaded data", key="clear_results"):

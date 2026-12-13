@@ -15,7 +15,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import config, dashboard, theme
+from src import config, dashboard, export, theme
 
 theme.init_state()
 st.session_state.setdefault("filter_version", 0)  # changing it recreates the filter widgets (reset)
@@ -210,6 +210,14 @@ def main() -> None:
             f"{config.LOW_CONFIDENCE_LIMIT:.2f}, so their label is less certain."
         )
 
+        st.download_button(
+        "Download these tweets as CSV",
+        data=export.results_csv_bytes(filtered),
+        file_name=export.results_filename(source, filtered=True),
+        mime="text/csv",
+        key="download_filtered",
+        help="Only the tweets that match the current filters.",
+    )
     show_table(filtered)
     theme.footer_note()
 

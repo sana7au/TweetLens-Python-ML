@@ -310,3 +310,13 @@ No warranties are given. The license may not give you all of the permissions nec
 - Without metrics_all_models.json the page shows only Logistic Regression, which is what the Streamlit Cloud deployment contains
 - Non-airline tweets tried in the Live Predictor (write what you saw): "I love this new phone" -> (label, confidence); "The election results were announced today" -> (label, confidence); "This pizza was terrible" -> (label, confidence). This is the domain-shift limitation of the report
 - Neutral example result: (write label and confidence); Sample file trend: (write first and last date and the busiest day)
+
+### Day 5 Hour 2 (download, About and Help, polish)
+- Results download: all analyzed tweets with the original columns, then sentiment, confidence and the three probabilities; internal columns clean_text and hashtags are left out; rows removed as blank or duplicate are not included (FR-25, TC23)
+- The file is UTF-8 with BOM so Excel shows emojis and accents; text cells starting with = + - get a leading apostrophe to prevent CSV formula injection; the exported file can be uploaded again
+- A second download on the Sentiment Dashboard exports only the tweets that match the sidebar filters
+- Template CSV (FR-31): headers text, likes, reposts, created_at, tweet_id with 3 example rows; it passes the validator
+- About and Help page (FR-29, NFR-13): CSV format table, template download, how it works (6 stages), limitations, model results from metrics.json, team and course details, repository link
+- Limits shown to the user: English only, sample-only findings, 'trending' means frequent in the uploaded data, no live X data, domain shift, 20 MB upload cap (about 50,000 tweets), tested up to 20,000 rows, files processed in memory
+- All 4 edge files tried in the browser: (write what you saw, for example "empty and no text column showed red messages, the other two loaded")
+- Excel check of the downloaded file: (write what you saw, for example "300 rows, columns in the right order, emojis fine")
