@@ -3,18 +3,18 @@
     "setting": "k=11, cosine distance",
     "best_value": 11,
     "cv_macro_f1_mean": 0.6475,
-    "train_seconds": 0.19
+    "train_seconds": 0.081
   },
   "Decision Tree": {
     "setting": "max_depth=40, balanced",
     "best_value": 40,
     "cv_macro_f1_mean": 0.6062,
-    "train_seconds": 6.227
+    "train_seconds": 5.099
   },
   "ANN": {
     "setting": "128 ReLU units, early stopping",
     "iterations_used": 16,
     "best_validation_accuracy": 0.8087,
-    "train_seconds": 112.518
+    "train_seconds": 97.648
   }
 }

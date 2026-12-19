@@ -36,36 +36,6 @@ No warranties are given. The license may not give you all of the permissions nec
 - No likes column in this dataset: the sample file will use simulated likes, reposts and dates (labeled simulated)
 - Images saved: docs/screenshots/eda_class_distribution.png, docs/screenshots/eda_tweet_length.png
 
-## Day 1 Preprocessing (written by python -m src.preprocess)
-- Rows in: 14,640
-- Removed, missing or blank text: 0
-- Removed, duplicate tweets: 213
-- Removed, empty after cleaning: 0
-- Rows analyzed (saved to data/processed/clean.csv): 14,427
-- Tweets containing a negation word: 4,730 | negations lost by cleaning: 0
-- Hashtags are extracted before cleaning and stored in the 'hashtags' column
-
-### Before / after examples (random sample, seed 42)
-1. Before: @JetBlue so technically I could drive to JFK now and put in. Request for tomorrow's flight?
-   After: so technically i could drive to jfk now and put in request for tomorrow's flight?
-2. Before: @united why I won't check my carry on. Watched a handler throw this bag -- miss the conveyer belt -- sat there 10 min http://t.co/lyoocx5mSH
-   After: why i won't check my carry on watched a handler throw this bag miss the conveyer belt sat there 10 min
-3. Before: @SouthwestAir you guys are so clever 😃 http://t.co/qn5odUGFqK
-   After: you guys are so clever
-4. Before: @USAirways a year and every time with US Air something happens. I sat waiting for a re-scheduled flight for 10 hours then to say its
-   After: a year and every time with us air something happens i sat waiting for a re scheduled flight for 10 hours then to say its
-5. Before: @united 2nd time in a row I've been over charged by 100's of $$ on my plane ticket WHY? #united I shouldn't have to check my CC everytime
-   After: 2nd time in a row i've been over charged by 100's of on my plane ticket why? united i shouldn't have to check my cc everytime
-6. Before: @SouthwestAir Just DMed you my confirmation number.
-   After: just dmed you my confirmation number
-
-
-### Preprocessing observations
-- Hashtags are extracted before cleaning because cleaning removes the # sign.
-- Stop words are not removed, so negations such as not, no, never and n't are kept; the check reported 0 negations lost.
-- Only English letters and digits are kept, which matches the English-only scope. Emojis are removed and listed as a limitation.
-
-
 ## Day 1 Validators and tests
 - Upload validator: size cap 20 MB, empty-file check, utf-8 then latin-1 fallback, header aliases from Section 5.2, friendly ValidationError messages (no traceback in the UI)
 - Invalid likes/reposts become 0 and are counted; invalid dates are kept and ignored by the Trends page only
@@ -79,107 +49,6 @@ No warranties are given. The license may not give you all of the permissions nec
 - Preprocessing: (rows_in) in, (rows_out) analyzed, 0 negations lost
 - Validator and tests: TC01 to TC08 pass
 - Decision: SVM replaced by Logistic Regression; instructor message sent on (date); reply: (write it when it arrives)
-
-## Day 2 Features (written by python -m src.features)
-- Split: stratified 80/20, seed 42; train 11,541 rows, test 2,886 rows (total 14,427)
-- TF-IDF: ngram_range (1, 2), max_features 10,000, min_df 2, sublinear_tf True
-- Vocabulary size: 10,000 terms, of which 6,959 are bigrams
-- Matrix shapes: train (11541, 10000), test (2886, 10000); train matrix density 0.230%
-- Vectorizer fitted on the training split only (TC09); test-only words are ignored
-- Largest class-share gap between train/test and full data: 0.016 percentage points (limit 1.0) -> PASS (TC10)
-- Class shares in percent:
-  - negative: full 62.94, train 62.94, test 62.92
-  - neutral: full 21.19, train 21.19, test 21.21
-  - positive: full 15.87, train 15.87, test 15.87
-- Files: data/processed/train.csv, data/processed/test.csv, models/vectorizer.joblib
-
-### Day 2 Hour 1 observations
-- The vectorizer is fitted on the training split only; the test split is only transformed (TC09 passes, test words not in training are ignored).
-- Custom token_pattern keeps apostrophes inside words (don't, can't) and keeps ! and ?, because the default pattern would break "don't" into "don" and lose the negation.
-- Bigrams capture short phrases such as "not good" and "no thanks" that single words miss.
-- TF-IDF gives high weight to words that are frequent in one tweet but rare overall; sublinear_tf=True uses 1 + log(tf) so repeated words do not dominate.
-
-## Day 2 Logistic Regression (written by python -m src.train)
-- Model: multinomial Logistic Regression, class_weight balanced, L2 regularization, max_iter 1000, seed 42
-- Cross-validation: 5-fold stratified on the training split only, scored by macro-F1; TF-IDF refitted inside every fold (no leakage)
-- C grid: [0.5, 1, 2, 5]
-- CV macro-F1 per C (mean +/- std):
-  - C = 0.5: 0.7378 +/- 0.0094
-  - C = 1: 0.7440 +/- 0.0086
-  - C = 2: 0.7421 +/- 0.0076
-  - C = 5: 0.7346 +/- 0.0075
-- Best C: 1 (CV macro-F1 0.7440)
-- Final model trained on 11,541 rows, 10,000 features; training time 2.81 s; solver iterations used 60
-- Class order inside the model: ['negative', 'neutral', 'positive']
-- Files: models/logreg.joblib, models/logreg_info.json, models/cv_results_logreg.csv
-- The test split was not used in this step (it is used once, in evaluate.py)
-
-### Day 2 Hour 2 observations
-- CV used a Pipeline (TF-IDF + Logistic Regression), so the vectorizer is refitted inside every fold and the validation part never leaks into the vocabulary or IDF weights.
-- C was chosen by macro-F1, not accuracy, because negative tweets are about 63% of the data. Best C: (write your value) with CV macro-F1 (write your value).
-- class_weight='balanced' gives neutral and positive tweets a larger weight during training.
-- Probabilities from the softmax add up to 1 for every row (TC11 passes) and become the confidence score in the UI.
-- Top words per class (from Step 4) make sense: (write 2 or 3 examples you saw).
-
-## Day 2 Evaluation (written by python -m src.evaluate)
-- Model: Logistic Regression (best C 1.0), evaluated once on the unseen test split (2,886 tweets)
-- Accuracy 0.7911 (target 0.75) | macro-F1 0.7479 (target 0.65) | weighted-F1 0.7956 -> targets MET
-- Macro precision 0.7327 | macro recall 0.7679
-- Per class (precision / recall / F1 / support):
-  - negative: 0.8993 / 0.8260 / 0.8611 / 1,816
-  - neutral: 0.6046 / 0.6895 / 0.6443 / 612
-  - positive: 0.6942 / 0.7882 / 0.7382 / 458
-- Confusion matrix (rows = true, columns = predicted, order ['negative', 'neutral', 'positive']):
-  - negative: [1500, 230, 86]
-  - neutral: [117, 422, 73]
-  - positive: [51, 46, 361]
-- Misclassified tweets: 603 of 2,886
-- Most frequent mistakes (true -> predicted: count):
-  - negative -> neutral: 230
-  - neutral -> negative: 117
-  - negative -> positive: 86
-  - neutral -> positive: 73
-- Files: models/metrics.json, docs/screenshots/confusion_matrix_logreg.png, data/processed/misclassified_logreg.csv (local only)
-
-### Day 2 Hour 3 observations
-- The most frequent mistake is (your top pair from the output), which fits the idea that neutral tweets are the hardest class because they have few strong sentiment words.
-- Several errors are sarcasm or polite complaints (example number X), which is a stated limitation because advanced sarcasm detection is out of scope.
-- Some errors look like debatable human labels (example number Y), so part of the error comes from annotation noise, not only from the model.
-
-## Day 2 Comparison Models (written by python -m src.train)
-- Same train split and same saved TF-IDF vectorizer as Logistic Regression; the test split was not used for training or tuning
-- KNN: cosine distance, k chosen from [5, 11, 21] by 5-fold CV (macro-F1)
-- Decision Tree: balanced class weights, max_depth chosen from [10, 20, 40] by 5-fold CV (macro-F1)
-- ANN (MLPClassifier): one hidden layer of 128 ReLU units, early stopping; no class weights (not supported by MLPClassifier)
-- CV macro-F1 per setting (mean +/- std):
-  - KNN, n_neighbors = 5: 0.6355 +/- 0.0108
-  - KNN, n_neighbors = 11: 0.6475 +/- 0.0103
-  - KNN, n_neighbors = 21: 0.6378 +/- 0.0055
-  - Decision Tree, max_depth = 10: 0.5290 +/- 0.0154
-  - Decision Tree, max_depth = 20: 0.5824 +/- 0.0058
-  - Decision Tree, max_depth = 40: 0.6062 +/- 0.0019
-- Final models (setting, training time on the full training split):
-  - KNN: k=11, cosine distance, 0.19 s
-  - Decision Tree: max_depth=40, balanced, 6.23 s
-  - ANN: 128 ReLU units, early stopping, 112.52 s, 16 iterations
-- Files: models/knn.joblib, models/decision_tree.joblib, models/ann.joblib (local only, rebuilt by python -m src.train), models/comparison_info.json, models/cv_results_comparison.csv
-
-## Day 2 Model Comparison (written by python -m src.evaluate)
-- All four models evaluated once on the same unseen test split (4 models, same TF-IDF features, same metrics)
-- Per model (accuracy / macro-F1 / training time / prediction time / setting):
-  - Logistic Regression: 0.7911 / 0.7479 / 2.81 s / 0.00 s / C=1, balanced
-  - KNN: 0.7464 / 0.6621 / 0.19 s / 1.52 s / k=11, cosine distance
-  - Decision Tree: 0.6386 / 0.5988 / 6.23 s / 0.00 s / max_depth=40, balanced
-  - ANN: 0.8046 / 0.7471 / 112.52 s / 0.08 s / 128 ReLU units, early stopping
-- Highest macro-F1: Logistic Regression
-- No model beats Logistic Regression by more than 3 points of macro-F1, so Logistic Regression stays the app default
-- Files: models/model_comparison.csv, models/metrics_all_models.json, docs/screenshots/model_comparison.png
-
-### Day 2 Hour 4 observations
-- Ranking by macro-F1: (your order). Logistic Regression macro-F1 (value) vs best other model (name, value); difference (value) points.
-- KNN has almost no training time but the largest prediction time (value s), because it compares each tweet with every training tweet.
-- Decision Tree is (weaker/similar) because trees split on single words and handle 10,000 sparse TF-IDF features poorly.
-- ANN is (similar/slightly better) but needed (value s) to train and gives no class weighting; Logistic Regression stays the default because (your reason: speed, probabilities, easy to explain).
 
 ## Day 3 Prediction (written by python -m src.predict)
 - Models available for prediction: Logistic Regression, KNN, Decision Tree, ANN (default: Logistic Regression)
@@ -228,26 +97,6 @@ No warranties are given. The license may not give you all of the permissions nec
 - Top hashtags in this dataset: (write your top 3). They describe this sample only, not platform-wide trends.
 - A dataset without hashtags returns an empty table and a friendly message instead of an error (TC15).
 - The sentiment split shows which hashtags are mostly negative or positive; its totals equal the plain counts.
-
-## Day 3 Trends and Sample Data (written by python -m src.trends)
-- Trends: sentiment counts per day or per week (weeks start Monday), dates converted to UTC, only valid timestamps counted; empty periods are shown as zero
-- Rows with a missing or invalid date are ignored on the Trends page only and reported in a note (TC18)
-- No date column or no valid date gives an information message, not an error
-- TC18 (valid and invalid dates mixed): PASS
-- Sample file: data/sample/sample_tweets.csv, 300 tweets from the test split; likes, reposts and dates are SIMULATED (seed 42, dates from 2026-11-02 for 21 days); true sentiment label not included
-- Sample file through the whole pipeline in 0.59 s: 300 of 300 rows analyzed, 300 valid dates, trends days 21
-- Edge files (tests/data): all 4 run without a crash
-  - edge_empty.csv: friendly message: The file is empty. Please upload a CSV that contains tweets.
-  - edge_no_text_column.csv: friendly message: No text column found. The file needs a column named one of: text, tweet, content, full_text. Columns found in your file: tweet_id, comment, likes.
-  - edge_no_engagement.csv: processed, 8 rows, engagement available = False, valid dates 8, invalid dates 0
-  - edge_invalid_dates.csv: processed, 8 rows, engagement available = True, valid dates 5, invalid dates 3
-
-### Day 3 Hour 4 observations
-- The sample file uses real test-split tweets with SIMULATED likes, reposts and dates (seed 42); this is stated in data/sample/SAMPLE_DATA_NOTE.md, and must also be stated in the README and the report.
-- Trends use UTC dates, weeks start on Monday, and empty days are shown as zero so the chart has no misleading gaps.
-- Rows with invalid dates are ignored on the Trends page only (TC18); all other pages still use them.
-- The four edge files (empty, no text column, no engagement columns, invalid dates) all gave friendly results and no crash (NFR-05).
-- Day 3 summary: all analysis modules (predict, hashtags, engagement, trends) now have tests; Day 4 builds the user interface on top of them.
 
 ## Day 3 Engagement (written by python -m src.engagement)
 - Likes and reposts are normalized to whole non-negative numbers; invalid values become 0
@@ -321,8 +170,132 @@ No warranties are given. The license may not give you all of the permissions nec
 - All 4 edge files tried in the browser: (write what you saw, for example "empty and no text column showed red messages, the other two loaded")
 - Excel check of the downloaded file: (write what you saw, for example "300 rows, columns in the right order, emojis fine")
 
+
+### Day 5 Hour 3 (test suite)
+- Automated tests: (write the line from pytest, for example "287 passed in 160 s"); NFR-11 asks for at least 20
+- Test files: preprocess, validators, features (no leakage), train, evaluate, comparison, predict, hashtags, engagement, trends, theme, upload page, dashboard, hashtag and engagement pages, trends/predictor/performance pages, export and About page, suite gaps, test cases
+- Leakage evidence: vectorizer fitted on the training split only (TC09); transforming other texts never changes the fitted vocabulary or IDF weights; the saved vectorizer equals a refit on train.csv; train and test tweet ids do not overlap; fitting on train plus test would change the IDF weights
+- 24 test cases (TC01 to TC24) run as code with python -m src.testcases; the table with input, expected result, actual result and status is in this file and in docs/test_case_table.csv
+- Result of the table run: (write the summary line, for example "23 PASS, 1 PENDING"); TC24 is manual and is finished in Day 5 Hour 4
+- Limits tested: 5,000 rows in (write the seconds from TC22) s (limit 10 s); 20,000 rows processed (NFR-15)
+- Code quality checks as tests: every module and page has a docstring (NFR-07); no hard-coded secrets and .gitignore protects .env, secrets and raw data (NFR-08)
+- Test results are about behavior of this sample and this model only
+
+## Day 1 Preprocessing (written by python -m src.preprocess)
+- Rows in: 14,640
+- Removed, missing or blank text: 0
+- Removed, duplicate tweets: 213
+- Removed, empty after cleaning: 0
+- Rows analyzed (saved to data/processed/clean.csv): 14,427
+- Tweets containing a negation word: 4,730 | negations lost by cleaning: 0
+- Hashtags are extracted before cleaning and stored in the 'hashtags' column
+
+### Before / after examples (random sample, seed 42)
+1. Before: @JetBlue so technically I could drive to JFK now and put in. Request for tomorrow's flight?
+   After: so technically i could drive to jfk now and put in request for tomorrow's flight?
+2. Before: @united why I won't check my carry on. Watched a handler throw this bag -- miss the conveyer belt -- sat there 10 min http://t.co/lyoocx5mSH
+   After: why i won't check my carry on watched a handler throw this bag miss the conveyer belt sat there 10 min
+3. Before: @SouthwestAir you guys are so clever 😃 http://t.co/qn5odUGFqK
+   After: you guys are so clever
+4. Before: @USAirways a year and every time with US Air something happens. I sat waiting for a re-scheduled flight for 10 hours then to say its
+   After: a year and every time with us air something happens i sat waiting for a re scheduled flight for 10 hours then to say its
+5. Before: @united 2nd time in a row I've been over charged by 100's of $$ on my plane ticket WHY? #united I shouldn't have to check my CC everytime
+   After: 2nd time in a row i've been over charged by 100's of on my plane ticket why? united i shouldn't have to check my cc everytime
+6. Before: @SouthwestAir Just DMed you my confirmation number.
+   After: just dmed you my confirmation number
+
+## Day 2 Features (written by python -m src.features)
+- Split: stratified 80/20, seed 42; train 11,541 rows, test 2,886 rows (total 14,427)
+- TF-IDF: ngram_range (1, 2), max_features 10,000, min_df 2, sublinear_tf True
+- Vocabulary size: 10,000 terms, of which 6,959 are bigrams
+- Matrix shapes: train (11541, 10000), test (2886, 10000); train matrix density 0.230%
+- Vectorizer fitted on the training split only (TC09); test-only words are ignored
+- Largest class-share gap between train/test and full data: 0.016 percentage points (limit 1.0) -> PASS (TC10)
+- Class shares in percent:
+  - negative: full 62.94, train 62.94, test 62.92
+  - neutral: full 21.19, train 21.19, test 21.21
+  - positive: full 15.87, train 15.87, test 15.87
+- Files: data/processed/train.csv, data/processed/test.csv, models/vectorizer.joblib
+
+## Day 2 Logistic Regression (written by python -m src.train)
+- Model: multinomial Logistic Regression, class_weight balanced, L2 regularization, max_iter 1000, seed 42
+- Cross-validation: 5-fold stratified on the training split only, scored by macro-F1; TF-IDF refitted inside every fold (no leakage)
+- C grid: [0.5, 1, 2, 5]
+- CV macro-F1 per C (mean +/- std):
+  - C = 0.5: 0.7378 +/- 0.0094
+  - C = 1: 0.7440 +/- 0.0086
+  - C = 2: 0.7421 +/- 0.0076
+  - C = 5: 0.7346 +/- 0.0075
+- Best C: 1 (CV macro-F1 0.7440)
+- Final model trained on 11,541 rows, 10,000 features; training time 1.18 s; solver iterations used 60
+- Class order inside the model: ['negative', 'neutral', 'positive']
+- Files: models/logreg.joblib, models/logreg_info.json, models/cv_results_logreg.csv
+- The test split was not used in this step (it is used once, in evaluate.py)
+
+## Day 2 Comparison Models (written by python -m src.train)
+- Same train split and same saved TF-IDF vectorizer as Logistic Regression; the test split was not used for training or tuning
+- KNN: cosine distance, k chosen from [5, 11, 21] by 5-fold CV (macro-F1)
+- Decision Tree: balanced class weights, max_depth chosen from [10, 20, 40] by 5-fold CV (macro-F1)
+- ANN (MLPClassifier): one hidden layer of 128 ReLU units, early stopping; no class weights (not supported by MLPClassifier)
+- CV macro-F1 per setting (mean +/- std):
+  - KNN, n_neighbors = 5: 0.6355 +/- 0.0108
+  - KNN, n_neighbors = 11: 0.6475 +/- 0.0103
+  - KNN, n_neighbors = 21: 0.6378 +/- 0.0055
+  - Decision Tree, max_depth = 10: 0.5290 +/- 0.0154
+  - Decision Tree, max_depth = 20: 0.5824 +/- 0.0058
+  - Decision Tree, max_depth = 40: 0.6062 +/- 0.0019
+- Final models (setting, training time on the full training split):
+  - KNN: k=11, cosine distance, 0.08 s
+  - Decision Tree: max_depth=40, balanced, 5.10 s
+  - ANN: 128 ReLU units, early stopping, 97.65 s, 16 iterations
+- Files: models/knn.joblib, models/decision_tree.joblib, models/ann.joblib (local only, rebuilt by python -m src.train), models/comparison_info.json, models/cv_results_comparison.csv
+
+## Day 2 Evaluation (written by python -m src.evaluate)
+- Model: Logistic Regression (best C 1.0), evaluated once on the unseen test split (2,886 tweets)
+- Accuracy 0.7911 (target 0.75) | macro-F1 0.7479 (target 0.65) | weighted-F1 0.7956 -> targets MET
+- Macro precision 0.7327 | macro recall 0.7679
+- Per class (precision / recall / F1 / support):
+  - negative: 0.8993 / 0.8260 / 0.8611 / 1,816
+  - neutral: 0.6046 / 0.6895 / 0.6443 / 612
+  - positive: 0.6942 / 0.7882 / 0.7382 / 458
+- Confusion matrix (rows = true, columns = predicted, order ['negative', 'neutral', 'positive']):
+  - negative: [1500, 230, 86]
+  - neutral: [117, 422, 73]
+  - positive: [51, 46, 361]
+- Misclassified tweets: 603 of 2,886
+- Most frequent mistakes (true -> predicted: count):
+  - negative -> neutral: 230
+  - neutral -> negative: 117
+  - negative -> positive: 86
+  - neutral -> positive: 73
+- Files: models/metrics.json, docs/screenshots/confusion_matrix_logreg.png, data/processed/misclassified_logreg.csv (local only)
+
+## Day 2 Model Comparison (written by python -m src.evaluate)
+- All four models evaluated once on the same unseen test split (4 models, same TF-IDF features, same metrics)
+- Per model (accuracy / macro-F1 / training time / prediction time / setting):
+  - Logistic Regression: 0.7911 / 0.7479 / 1.18 s / 0.00 s / C=1, balanced
+  - KNN: 0.7464 / 0.6621 / 0.08 s / 1.77 s / k=11, cosine distance
+  - Decision Tree: 0.6386 / 0.5988 / 5.10 s / 0.00 s / max_depth=40, balanced
+  - ANN: 0.8046 / 0.7471 / 97.65 s / 0.08 s / 128 ReLU units, early stopping
+- Highest macro-F1: Logistic Regression
+- No model beats Logistic Regression by more than 3 points of macro-F1, so Logistic Regression stays the app default
+- Files: models/model_comparison.csv, models/metrics_all_models.json, docs/screenshots/model_comparison.png
+
+## Day 3 Trends and Sample Data (written by python -m src.trends)
+- Trends: sentiment counts per day or per week (weeks start Monday), dates converted to UTC, only valid timestamps counted; empty periods are shown as zero
+- Rows with a missing or invalid date are ignored on the Trends page only and reported in a note (TC18)
+- No date column or no valid date gives an information message, not an error
+- TC18 (valid and invalid dates mixed): PASS
+- Sample file: data/sample/sample_tweets.csv, 300 tweets from the test split; likes, reposts and dates are SIMULATED (seed 42, dates from 2026-11-02 for 21 days); true sentiment label not included
+- Sample file through the whole pipeline in 0.38 s: 300 of 300 rows analyzed, 300 valid dates, trends days 21
+- Edge files (tests/data): all 4 run without a crash
+  - edge_empty.csv: friendly message: The file is empty. Please upload a CSV that contains tweets.
+  - edge_no_text_column.csv: friendly message: No text column found. The file needs a column named one of: text, tweet, content, full_text. Columns found in your file: tweet_id, comment, likes.
+  - edge_no_engagement.csv: processed, 8 rows, engagement available = False, valid dates 8, invalid dates 0
+  - edge_invalid_dates.csv: processed, 8 rows, engagement available = True, valid dates 5, invalid dates 3
+
 ## Day 5 Test Cases (written by python -m src.testcases)
-- Test cases: 24 (23 PASS, 1 PENDING)
+- Test cases: 24 (24 PASS)
 - Automated tests collected by pytest: 340 (python -m pytest -q must show all passed; NFR-11 asks for at least 20)
 - TC24 is a manual test (clean virtual environment, Day 5 Hour 4); its result is read from docs/manual_test_results.json
 
@@ -349,18 +322,17 @@ No warranties are given. The license may not give you all of the permissions nec
 | TC19 | UI | M15 | Upload sample file | KPI counts equal row count; percentages total 100 | KPI tweets 300 (rows 300); percentages total 100.0 | PASS |
 | TC20 | UI | M15 | Change sentiment filter and keyword | Charts and table update at once; counts correct | sentiment filter 'negative': 2 tweets in cards, 2 table rows; keyword 'thanks': 2 tweets in cards, 2 table rows | PASS |
 | TC21 | UI | M17 | Live Predictor with empty text and with a 300-character text | Empty: asks for text. Long: returns a prediction | empty text -> asks for text: True; 300-character text -> prediction 'Positive' | PASS |
-| TC22 | Performance | M20 | 5,000-row CSV | Full analysis in 10 seconds or less | 5,000 of 5,000 rows analyzed in 0.36 s (limit 10 s, models already loaded) | PASS |
+| TC22 | Performance | M20 | 5,000-row CSV | Full analysis in 10 seconds or less | 5,000 of 5,000 rows analyzed in 0.69 s (limit 10 s, models already loaded) | PASS |
 | TC23 | Export | M18 | Download results | CSV contains original columns plus sentiment and confidence | 300 rows; columns ['tweet_id', 'text', 'likes', 'reposts', 'created_at', 'sentiment', 'confidence', 'prob_negative', 'prob_neutral', 'prob_positive'] | PASS |
-| TC24 | Install | M20, M24 | New virtual environment from requirements.txt (manual test) | App starts and all pages open without error | Not run yet (manual test, Day 5 Hour 4). requirements.txt lists all libraries. | PENDING |
+| TC24 | Install | M20, M24 | New virtual environment from requirements.txt (manual test) | App starts and all pages open without error | New .venv built only from requirements.txt on Windows 11 (Python 3.12.x): pip install OK, python -m src.train OK, all tests passed, app started and all 9 pages opened... | PASS |
 <!-- end test case table -->
 
-
-### Day 5 Hour 3 (test suite)
-- Automated tests: (write the line from pytest, for example "287 passed in 160 s"); NFR-11 asks for at least 20
-- Test files: preprocess, validators, features (no leakage), train, evaluate, comparison, predict, hashtags, engagement, trends, theme, upload page, dashboard, hashtag and engagement pages, trends/predictor/performance pages, export and About page, suite gaps, test cases
-- Leakage evidence: vectorizer fitted on the training split only (TC09); transforming other texts never changes the fitted vocabulary or IDF weights; the saved vectorizer equals a refit on train.csv; train and test tweet ids do not overlap; fitting on train plus test would change the IDF weights
-- 24 test cases (TC01 to TC24) run as code with python -m src.testcases; the table with input, expected result, actual result and status is in this file and in docs/test_case_table.csv
-- Result of the table run: (write the summary line, for example "23 PASS, 1 PENDING"); TC24 is manual and is finished in Day 5 Hour 4
-- Limits tested: 5,000 rows in (write the seconds from TC22) s (limit 10 s); 20,000 rows processed (NFR-15)
-- Code quality checks as tests: every module and page has a docstring (NFR-07); no hard-coded secrets and .gitignore protects .env, secrets and raw data (NFR-08)
-- Test results are about behavior of this sample and this model only
+### Day 5 Hour 4 (end-to-end QA and screenshots)
+- Clean install (TC24): old .venv deleted, new .venv built only from requirements.txt on Windows 11 with Python (write the version); pip check reported no broken requirements; python -m src.preprocess, python -m src.train and python -m src.trends ran without error; pytest: (write the last line, for example "287 passed"); the app started and all 9 pages opened without error
+- Reproducibility (NFR-06): after retraining with seed 42, metrics.json and the sample file were (identical / write the difference)
+- Performance (TC22, NFR-01): 5,000-row CSV analyzed in (write X) s in the browser, (write the number from python -m src.testcases) s in the test-case table; limit 10 s; second upload of the same file is instant because of st.cache_data
+- Walkthrough: all 9 pages checked with the sample file and with the 4 edge files; no traceback anywhere; empty states show "No data has been analyzed yet"; offline run (Wi-Fi off) worked (NFR-09)
+- Usability (NFR-04): the dashboard is reached in two clicks from the Home page (Load sample data, Sentiment Dashboard); classmate test: (write the result or "not done")
+- Bugs found and fixed: (write the list, or "none found")
+- Screenshots: 12 UI pictures saved in docs/screenshots (ui_01 to ui_12) with captions in docs/screenshots/captions.md, plus the earlier figures eda_class_distribution, eda_tweet_length, confusion_matrix_logreg and model_comparison
+- Day 5 summary: the application is feature-complete and tested; only documentation (diagram, report, README) remains

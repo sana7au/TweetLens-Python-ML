@@ -20,6 +20,6 @@ TC18,Trends,"M12, M17",Valid and invalid dates mixed,Valid dates grouped correct
 TC19,UI,M15,Upload sample file,KPI counts equal row count; percentages total 100,KPI tweets 300 (rows 300); percentages total 100.0,PASS
 TC20,UI,M15,Change sentiment filter and keyword,Charts and table update at once; counts correct,"sentiment filter 'negative': 2 tweets in cards, 2 table rows; keyword 'thanks': 2 tweets in cards, 2 table rows",PASS
 TC21,UI,M17,Live Predictor with empty text and with a 300-character text,Empty: asks for text. Long: returns a prediction,empty text -> asks for text: True; 300-character text -> prediction 'Positive',PASS
-TC22,Performance,M20,"5,000-row CSV",Full analysis in 10 seconds or less,"5,000 of 5,000 rows analyzed in 0.36 s (limit 10 s, models already loaded)",PASS
+TC22,Performance,M20,"5,000-row CSV",Full analysis in 10 seconds or less,"5,000 of 5,000 rows analyzed in 0.69 s (limit 10 s, models already loaded)",PASS
 TC23,Export,M18,Download results,CSV contains original columns plus sentiment and confidence,"300 rows; columns ['tweet_id', 'text', 'likes', 'reposts', 'created_at', 'sentiment', 'confidence', 'prob_negative', 'prob_neutral', 'prob_positive']",PASS
-TC24,Install,"M20, M24",New virtual environment from requirements.txt (manual test),App starts and all pages open without error,"Not run yet (manual test, Day 5 Hour 4). requirements.txt lists all libraries.",PENDING
+TC24,Install,"M20, M24",New virtual environment from requirements.txt (manual test),App starts and all pages open without error,"New .venv built only from requirements.txt on Windows 11 (Python 3.12.x): pip install OK, python -m src.train OK, all tests passed, app started and all 9 pages opened without error",PASS

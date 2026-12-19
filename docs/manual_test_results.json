@@ -1,0 +1,6 @@
+{
+  "TC24": {
+    "status": "PASS",
+    "actual": "New .venv built only from requirements.txt on Windows 11 (Python 3.12.x): pip install OK, python -m src.train OK, all tests passed, app started and all 9 pages opened without error"
+  }
+}
