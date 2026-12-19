@@ -205,8 +205,8 @@ TEMPLATE_FILE_NAME = "tweetlens_template.csv"
 EXPORT_HELPER_COLUMNS = [CLEAN_TEXT_COLUMN, HASHTAGS_COLUMN]   # internal columns left out of the download
 
 # Replace the placeholder after you push the project (Day 1 Hour 1, Step 7)
-REPO_URL = "https://github.com/<your-username>/tweetlens-ai"
-LIVE_URL = ""   # optional Streamlit Community Cloud link (Day 7 Hour 1)
+REPO_URL = "https://github.com/sana7au/TweetLens-Python-ML"
+LIVE_URL = "https://tweetlens-python-ml.streamlit.app"   # optional Streamlit Community Cloud link (Day 7 Hour 1)
 
 PROJECT_INFO = {
     "University": "Air University, Aerospace and Aviation Campus, Kamra",
