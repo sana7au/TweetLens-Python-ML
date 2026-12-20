@@ -72,7 +72,10 @@ PAGES = [
     ("pages/8_About_and_Help.py", "About and Help", ":material/help:"),
 ]
 
-
+FOOTER_NOTE = (
+    "Findings describe the analyzed sample only. 'Trending hashtags' means the most "
+    "frequent hashtags in the uploaded data, not platform-wide trends."
+)
 
 # ---------------------------------------------------------------------------
 # CSS

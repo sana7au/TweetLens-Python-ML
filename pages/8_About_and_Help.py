@@ -106,27 +106,6 @@ def show_model() -> None:
         f"macro-F1 {saved['macro_f1']:.4f}. Details are on the Model Performance page."
     )
 
-
-def show_team() -> None:
-    st.subheader("Project team")
-    for label, value in config.PROJECT_INFO.items():
-        st.markdown(f"**{label}:** {value}")
-    st.markdown("**Group members:**")
-    for name, registration in config.PROJECT_TEAM:
-        st.markdown(f"- {name} ({registration})")
-
-
-def show_repository() -> None:
-    st.subheader("Repository")
-    url = config.REPO_URL
-    if url and "<" not in url:
-        st.markdown(f"Source code, report and setup instructions: [{url}]({url})")
-    else:
-        st.caption("The repository link appears here once REPO_URL is set in src/config.py.")
-    if config.LIVE_URL:
-        st.markdown(f"Live version: [{config.LIVE_URL}]({config.LIVE_URL})")
-
-
 def main() -> None:
     st.write(
         "TweetLens turns a CSV of tweets into a clear summary: sentiment, the most frequent hashtags and "
@@ -136,9 +115,6 @@ def main() -> None:
     show_how_it_works()
     show_limits()
     show_model()
-    show_team()
-    show_repository()
     theme.footer_note()
-
 
 main()
