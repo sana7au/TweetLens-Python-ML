@@ -64,7 +64,7 @@ def home() -> None:
         "The sample file has 300 tweets from the test split. Its likes, reposts and dates "
         "are simulated for demonstration."
     )
-    theme.footer_note()
+    
 
 
 def main() -> None:
